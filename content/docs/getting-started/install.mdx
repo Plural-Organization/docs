@@ -8,25 +8,14 @@ icon: Download
 
 The app carries its own engine, so it needs nothing else.
 
-<Tabs items={['Installer', 'Download']}>
-  <Tab value="Installer">
-    ```bash
-    curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh -s -- --app
-    ```
+- Apple silicon (M1 and newer): [Plural-Code-arm64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-arm64.dmg)
+- Intel: [Plural-Code-x64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x64.dmg)
 
-    It downloads the latest `Plural-Code-<arch>.dmg`, checks its checksum and copies `Plural.app` to `/Applications` (or `~/Applications` when that is not writable). `PLURAL_APP_DIR` names another folder.
-  </Tab>
-  <Tab value="Download">
-    - Apple silicon (M1 and newer): [Plural-Code-arm64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-arm64.dmg)
-    - Intel: [Plural-Code-x64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x64.dmg)
-
-    Open the `.dmg` and drag Plural to Applications. All versions are on the [releases page](https://github.com/Plural-Organization/Plural/releases).
-  </Tab>
-</Tabs>
+Open the `.dmg` and drag Plural to Applications. All versions are on the [releases page](https://github.com/Plural-Organization/Plural/releases).
 
 ### Opening it the first time
 
-The app is not notarized by Apple yet. A file saved by `curl` has no quarantine mark, so the installer route does not trigger the warning. If you downloaded the `.dmg` in a browser, macOS stops it the first time with "Apple could not verify Plural":
+The app is not notarized by Apple yet, so macOS stops it the first time with "Apple could not verify Plural":
 
 1. In Applications, right-click (or Control-click) Plural, choose **Open**, then **Open** again.
 2. If there is no Open button (macOS 15 and newer), try to open Plural once, then go to **System Settings, Privacy & Security**, scroll to the message about Plural and click **Open Anyway**.
