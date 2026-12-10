@@ -1,0 +1,75 @@
+---
+title: CLI
+description: "The plural client and the plural-host program: every command, and the options of a host."
+icon: SquareTerminal
+---
+
+Two programs are installed side by side. **`plural`** is the terminal client with a host built in, and **`plural-host`** is the host and its tools. Most of `plural-host`'s commands also run as `plural <command>`.
+
+## plural
+
+```text
+plural [prompt]               start a session here and open it
+plural -r [id|title]          resume a session, pick one when none is named
+plural -c                     continue the latest session of this folder
+plural join <link>            join a session
+plural update [--check]       install the latest version
+plural sessions [--json]      list your sessions
+plural rm <id>                delete a session
+plural import claude[:id]     start a session from your latest Claude Code one in this folder
+plural login [--no-browser]   link this computer to your account
+plural whoami | logout        show the account this computer is linked to, or forget it
+plural daemon                 let the web app and the apps start rooms on this computer
+plural remote on|pair|…       control this computer from your phone
+plural relay | doctor | export    run the host's own commands
+```
+
+The options of `plural` are in [Terminal client](/docs/apps/terminal#options).
+
+## plural-host
+
+| Command | What it does |
+| --- | --- |
+| `login [--no-browser]` | Link this computer to your account: opens the browser to approve it, and starts the daemon. `--code <code>` does it from a code the web app shows |
+| `whoami [--json]` | Show the account this computer is linked to |
+| `logout` | Forget the account on this computer. Remove it on the web to end its access |
+| `stop` | Stop every Plural process on this computer: the daemon, rooms, relays, agents and tools |
+| `host` | Serve a session without the client, for a remote machine or an app |
+| `relay` | Run the relay router, see [Running a relay](/docs/self-hosting/relay) |
+| `daemon` | Let the web app and the apps on this computer start rooms, in folders you choose |
+| `sessions [--json]`, `rm <id>` | List and delete sessions |
+| `fork <id> [--before <prompt id>] [--title …]` | Copy a session into a new one |
+| `export <room>` | Dump a session's event log to JSONL |
+| `doctor` | Check the environment, the workspace and the provider, and list every copy on your `PATH` |
+| `plugins install\|list` | Install and list the host's [plugins](/docs/agents/plugins) |
+| `agent list\|key\|use\|test\|status` | Set up the model on this computer |
+| `remote on\|off\|status\|allow\|forget\|revoke\|pair` | [Remote control](/docs/apps/web#remote-control) |
+| `bridge list\|set\|remove\|test\|pair\|run\|telegram\|discord` | [Chat apps](/docs/self-hosting/chat-apps) |
+
+### plural-host host
+
+| Option | Meaning |
+| --- | --- |
+| `--workspace <path>` | Project directory the agent works in |
+| `--room <id>` | Resume an existing room |
+| `--title <title>` | Name of this session |
+| `--name <name>` | Host display name |
+| `--relay <url>`, `--public-url <url>` | The relay to use, and the address in invite links. The default is the Plural relay |
+| `--local` | Stay on this machine: no relay |
+| `--bind <addr>`, `--port <n>` | Address and port for direct mode |
+| `--prompts open\|review` | Who may prompt directly |
+| `--chat mention\|all` | Whether the agent answers only `@plrl` or every message |
+| `--admission approve\|open` | Whether the host lets in everyone who uses the room link, or anyone goes in at once |
+| `--channel <id>` | Share this room in a channel of your organization |
+| `--audience open\|private\|hidden` | With `--channel`: open to all members, private (entered by the owner's yes) or hidden |
+| `--organization <id>` | The organization a private room belongs to |
+| `--import claude[:id]` | Start from a session of another agent |
+| `--mcp-url <url>` | The MCP gateway that lets Claude, ChatGPT or Grok send chats here |
+| `--takeover <link>` | Take over the host of a room it offered to you, with your own link to it, see [Handover](/docs/rooms/handover) |
+| `--json` | Print one JSON line when ready, and stop when stdin closes. This is how apps start hosts |
+
+`plural stop` is the way out when something is stuck. It ends open rooms, so use `plural -r` or the apps to continue them.
+
+## Exit codes and scripting
+
+`plural -p` exits 0 when the run stopped normally and 1 when it failed. See [Scripting](/docs/apps/terminal#scripting).

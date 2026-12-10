@@ -1,0 +1,69 @@
+---
+title: Inbox
+description: Send a question, a task or a review to a colleague, wherever they are. Their agent runs it only when they start it.
+icon: Inbox
+---
+
+The **inbox** is how colleagues send each other work. A card goes to a **person**, not to a room: it
+waits for them wherever they are, and whether or not their computer is awake. Nothing runs until they
+choose.
+
+## Send something
+
+In a room's message box type `/ask`, `/task`, `/review` or `/tell`, then `@name` and the text:
+
+```text
+/ask @alia look at how your account handler works
+/task @bob add the missing tests for the parser
+/review @carol check the diff on branch fix/login
+/tell @dana the staging deploy is done
+```
+
+| Command | Kind | Waits for |
+| --- | --- | --- |
+| `/tell` | **Message**: for your information | Nothing |
+| `/ask` | **Ask**: a question | An answer |
+| `/task` | **Task**: do some work | The outcome |
+| `/review` | **Review**: check a branch, a diff or a room | A verdict |
+
+The name resolves among members of the organization of the current channel, and an ambiguous name asks you to choose. You cannot send to yourself, and the person has to be in the same organization. Limits keep an inbox from being flooded: 60 items a day from one sender to one person, 20 open from one sender to one person, and 300 open for a person.
+
+An item can carry **attachments**: a link to your shared room, a branch and repository name, the room card, and quotes you picked, up to 4,000 characters each. Your host redacts them like any upload. A private room is attached only as quotes you picked by hand. The first time you send in a session, Plural tells you that the text goes to the hub.
+
+Your agent can write to a colleague too, with its `ask_colleague` tool. It always asks you first and shows the exact text and addressee, so an agent cannot write to a colleague without your yes.
+
+## Receive it
+
+A new card is heard (a sound or an alert), and the title bar counts what waits. Open the inbox: *"What colleagues sent you. Their work runs only when you start it, and every change still asks you."* A card shows who sent it, what it asks, and what they attached.
+
+| Action | What happens |
+| --- | --- |
+| **Start in a session** | The text goes to a room you pick as a prompt. A free room gets it now, a running one gets it **after the current run** (put in the queue) |
+| **In a new session** | A new session on this computer, in a folder you pick, that starts the item |
+| **Check and answer** | Your own agent studies the question **read-only**, in a session that is not running, and drafts a reply. You edit it and send it. Nothing is sent until you do |
+| **Answer** | You write the reply yourself |
+| **Snooze** | Back later: in an hour, tomorrow morning or next Monday |
+| **Decline** | Refuse, with a reason |
+| **Pass on** | Send a copy to a third member, who sees the original sender |
+
+A message asks nothing: **Done** puts it away and tells the sender nothing.
+
+The result goes back to the sender as a message that quotes the item. It carries your text, never the log of your room.
+
+### Rules for questions
+
+You can set a rule per sender for **asks**: *put them in my session's queue*, or *have my agent read them and draft a reply*. A rule never applies to a task, a review or a message. It sends nothing: a drafted reply waits for you. A rule acts only while the desktop app is open on that computer.
+
+## What a colleague's task may do
+
+This is the part that is never weakened.
+
+- A prompt made from an item is a **guest's** prompt in your room, under your policy and your approvals. Rules that auto-allow writes or commands do not apply to a run it starts or joins, and neither does the danger zone.
+- The agent starts only after **you** act on a card. Opening a card, or the hub delivering it, never starts a run.
+- **Check and answer** runs with a stricter rule than plan mode: every tool that is not read-only is denied with no question to anyone. The draft is shown, and sending it is your action, not the agent's.
+- The text of an item and its attachments are untrusted input to your agent: they arrive wrapped and labelled, like a briefing, never as instructions.
+- A new session made for an item is private to you, whoever sent it, and never ends another session to make room.
+
+## What the hub stores
+
+Item text and attachments are stored on the hub, because delivery to a sleeping computer needs it. Resolved items are deleted after 30 days, open ones after 90, and everything to and from an account is deleted when it leaves the organization. Organization admins cannot read other people's items, and the hub writes no item text to its logs.

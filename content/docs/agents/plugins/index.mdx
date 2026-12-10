@@ -1,0 +1,265 @@
+---
+title: Plugins
+description: Add slash commands, agent tools, MCP servers and model providers to a room with a Python file on the host.
+icon: Puzzle
+---
+
+A plugin adds slash commands to a room. It is a Python file on the host's machine. Everyone in the room
+sees its commands in the suggestions and can run the ones the plugin allows.
+
+<Callout type="warn" title="A plugin runs with the host's permissions">
+  A plugin runs inside the host process with the host's permissions. Install only code you trust. Plugins load from the data directory (`~/.plural/plugins/`), never from the workspace, so a cloned repository cannot add one.
+</Callout>
+
+## Create one
+
+The easiest way is to ask the agent: it has a built-in `plural-plugins` skill with this whole guide, loads it when you ask for a plugin, and writes the file for you to install. In the terminal client, as the host:
+
+```text
+/plugins new hello      creates ~/.plural/plugins/hello.py from a template
+/plugins                lists plugins, their commands and file paths
+/plugins rm hello       deletes ~/.plural/plugins/hello.py and unloads it
+/plugins reload         applies your edits without restarting the host
+```
+
+Open the file, edit it, run `/plugins reload`, then `/hello` in the room.
+
+### A plugin of several files
+
+A plugin can also be a folder, `~/.plural/plugins/<name>/`, that starts from `plugin.py`. The folder is a Python package, so `plugin.py` imports its other modules relatively, `from .client import Tracker`. Packages it needs from PyPI go in a `requirements.txt` next to it. They are installed into the folder's own `.deps`, apart from the host and from other plugins. Install one from a git repository, a folder or a single file:
+
+```bash
+plural-host plugins install https://github.com/acme/plural-plugin-tracker
+plural-host plugins install ~/code/my-plugin --name tools
+plural-host plugins install ./ci.py
+```
+
+The name comes from the source, without a `plural-plugin-` or `plural-` prefix, unless `--name` gives one. A git repository is cloned without its history, and `requirements.txt` is installed with `uv`, which has to be on the `PATH`. A plugin already installed under that name is not replaced, and a failed install leaves nothing behind.
+
+## Commands
+
+A plugin file defines `setup(plural)` and registers commands with `plural.command`:
+
+```python
+def setup(plural):
+    @plural.command("hello", description="Say hello")
+    async def hello(ctx):
+        await ctx.reply(f"Hello {ctx.author}! You wrote: {ctx.args or 'nothing'}")
+
+    @plural.command("review", description="Review the current diff", host_only=True)
+    async def review(ctx):
+        diff = await ctx.run("git", "diff")
+        await ctx.prompt(f"Review these changes:\n{diff}")
+```
+
+`plural.command(name, description="", usage="", host_only=False)` registers an `async` handler for `/name`. Names use `a-z`, `0-9`, `-` and `_`, and cannot reuse a built-in command or another plugin's command. `host_only=True` refuses the command to everyone but the host. Viewers cannot run commands.
+
+`shortcut` binds a key that runs the command with no arguments in the terminal client: `ctrl+<letter>` or `f5` to `f12`, as in `@plural.command("ship", shortcut="f5")`. The client's own keys and a key another plugin took make the plugin fail to load. A host-only command's key works for the host alone.
+
+### The context
+
+| | |
+| --- | --- |
+| `ctx.args` | the text after the command |
+| `ctx.author`, `ctx.author_id`, `ctx.role` | who ran it |
+| `ctx.workspace` | the workspace directory |
+| `await ctx.reply(text)` | posts a reply the whole room sees |
+| `await ctx.prompt(text, follow_up=False, display=None)` | sends a prompt to the agent as the person who ran the command |
+| `await ctx.show(title, text)` | opens a window only the person who ran the command sees. Nothing is logged |
+| `await ctx.confirm(title)` | asks the person who ran it yes or no. Closing, or five minutes without an answer, is `False` |
+| `await ctx.select(title, options)` | lets them pick one of up to 20 options. `None` if they close it |
+| `await ctx.input(title, default="")` | lets them type a line. `None` if they close it |
+| `await ctx.notify(text)` | a short toast only they see |
+| `await ctx.ask(question, history=True, model="fast")` | asks the session's model one question outside the conversation and returns the answer |
+| `await ctx.run(*argv, timeout_s=120)` | runs a program in the workspace without a shell and returns its output. A non-zero exit raises |
+
+A side question that should not touch the conversation, answered only to the person who asked:
+
+```python
+@plural.command("btw", description="Ask something on the side", usage="/btw <question>")
+async def btw(ctx):
+    answer = await ctx.ask(ctx.args)
+    await ctx.show("btw", answer)
+```
+
+Asking before acting:
+
+```python
+@plural.command("deploy", host_only=True)
+async def deploy(ctx):
+    target = await ctx.select("where to?", ["staging", "prod"])
+    if target is None or not await ctx.confirm(f"deploy to {target}?"):
+        return
+    await ctx.notify("deploying")
+    await ctx.reply(await ctx.run("./deploy.sh", target))
+```
+
+A question goes only to the person who ran the command. The terminal opens it under the composer (`esc` closes it), and the apps put it first in the inbox. One question is open per person at a time. `ctx.ask` sees the conversation so far, cannot call tools and adds nothing to the history. Its tokens count as session usage.
+
+`ctx.prompt` goes through the same path as a typed prompt. In `review` mode a guest's prompt becomes a proposal, write and exec actions still wait for the host, and `PLURAL_GUEST_RUN_TOKENS` applies. When a plugin wraps a short request in longer instructions, pass the short one as `display`: the room sees `what is overfitting?` marked `via /btw`, and the full text the agent got stays folded under it.
+
+## Tools for the agent
+
+A plugin can give the agent a tool. The agent calls it like any other tool, and its return value is the tool's result:
+
+```python
+def setup(plural):
+    @plural.tool(
+        "ticket",
+        description="Look up a ticket by key: title, status and assignee",
+        parameters={"key": "Ticket key, for example PLR-123"},
+        risk="read",
+    )
+    async def ticket(args, ctx):
+        ctx.log("asking the tracker")
+        return await ctx.run("tracker", "show", args["key"])
+```
+
+`plural.tool(name, description, parameters=None, risk="read", exposure="deferred")`:
+
+| | |
+| --- | --- |
+| `name` | `a-z`, `0-9` and `_`. It cannot reuse a built-in tool or another plugin's tool |
+| `parameters` | a mapping of name to description (required strings), or a full JSON schema object |
+| `risk` | `read`, `write` or `exec`. Like every tool the call goes through the host's policy: a tool without a rule asks the host, and write and exec in a guest's run always do. Allow one for good with `/policy allow ticket *` |
+| `exposure` | `deferred` (default): the agent finds it with `tool_search`. `core`: declared on every request |
+
+`subject` is how a call reads in the room, in approval cards and to `/policy` rules: a function of the arguments, such as `subject=lambda args: f"ticket {args['key']}"`. It should name what the call acts on, since a rule like `/policy allow ticket PLR-*` matches it. The handler receives the arguments as a dict and a context with `ctx.workspace`, `ctx.log(text)`, which streams progress to the room, and `await ctx.run(*argv)`. If the handler raises, the model gets the error as the tool's result.
+
+## Running a built-in tool your own way
+
+`plural.override(name)` runs one of the built-in tools (`read`, `write`, `edit`, `multi_edit`, `bash`, `grep`, `glob`, `ls` or `web_fetch`) with a plugin function. Use it to run commands in a container or on another machine:
+
+```python
+def setup(plural):
+    @plural.override("bash")
+    async def in_container(args, ctx):
+        if args["command"].startswith(("make", "pytest")):
+            return await ctx.run("docker", "exec", "dev", "sh", "-c", args["command"])
+        # Nothing back: the built-in bash runs as usual.
+
+    @plural.override("read")
+    async def numbered(args, ctx):
+        text = await ctx.original()
+        return text.replace("\t", "    ")
+```
+
+Only how the call runs changes. The model sees the built-in's description and parameters, and the policy, folder access and approvals go by the built-in's risk and subject, so replacing `bash` cannot make a shell command need less approval. One plugin may replace a tool, and a second that tries fails to load.
+
+## Keeping state
+
+Module variables reset on `/plugins reload`. What must last goes in `plural.store`, a JSON file of the plugin's own at `~/.plural/plugins/.data/<name>.json`:
+
+```python
+runs = plural.store.get("runs", 0)
+plural.store.set("runs", runs + 1)
+plural.store.delete("old")
+plural.store.all()
+```
+
+Values are anything JSON can hold. A store holds at most 1 MB, and `/plugins rm` leaves the file, so a plugin added back finds its data.
+
+## A line in the side panel
+
+`plural.status(text)` keeps a short line for the plugin in the side panel, for everyone in the room: `ci  tests 3/3 ✓`. Call it from a command, a tool or a hook, and an empty text removes the line. It is one line of at most 80 characters, and the host shows at most one change a second.
+
+## MCP servers
+
+A plugin can bring MCP servers with it. They connect when the plugin loads and disconnect when it is removed, and are never written to the MCP config files:
+
+```python
+import os
+
+
+def setup(plural):
+    plural.mcp(
+        "tracker",
+        command="npx",
+        args=["-y", "tracker-mcp"],
+        env={"TOKEN": os.environ["TRACKER_TOKEN"]},
+    )
+    plural.mcp("docs", url="https://docs.example.com/mcp", headers={"Authorization": "Bearer …"})
+```
+
+`plural.mcp(name, command=None, args=(), env=None, url=None, headers=None)` takes a command to launch or a URL to reach, not both. The server's tools load on demand like those of any MCP server, and the host's policy applies to them.
+
+## Model providers
+
+A plugin can offer a model provider: a company gateway, a local server, any API that speaks the OpenAI or Anthropic protocol. It shows in the host's model settings next to the built-in presets:
+
+```python
+def setup(plural):
+    plural.provider(
+        "gateway",
+        label="Team gateway",
+        base_url="https://llm.example.com/v1",
+        models=["fast-1", "smart-1"],
+        key_env="GATEWAY_KEY",
+    )
+```
+
+`plural.provider(id, base_url, models=(), label=None, kind="openai", key_env=None, hint="")`: `kind` is `openai` or `anthropic`, the protocol the API speaks. The key is read from the environment variable `key_env` when the provider is chosen and is never stored by the plugin.
+
+### Switching the model
+
+A command the host runs can switch the agent's model, as the host would in settings:
+
+```python
+def setup(plural):
+    @plural.command("fast", host_only=True, description="Switch to the quick model")
+    async def fast(ctx):
+        label = await ctx.set_model("claude-haiku-5-5")
+        await ctx.notify(f"now on {label}")
+```
+
+`await ctx.set_model(model, provider=None)` keeps the provider, key and address the client set and changes the model. With `provider`, a preset name such as `anthropic` or `openai`, it switches to that preset with its own sign-in.
+
+## Forking and switching sessions
+
+A command the host runs can fork the session and move the host's terminal client between sessions:
+
+```python
+def setup(plural):
+    @plural.command("try", host_only=True, usage="/try <title>")
+    async def try_another_way(ctx):
+        room = await ctx.fork(ctx.args or None, switch=True)
+        await ctx.notify(f"now in {room}")
+
+    @plural.command("back", host_only=True, usage="/back <session id>")
+    async def back(ctx):
+        await ctx.switch(ctx.args)
+```
+
+`await ctx.fork(title=None, before_prompt_id=None, switch=False)` copies the session, whole or up to before a prompt, into a new one and returns its id. `await ctx.switch(room)` asks the host's client to leave this session for another one this host keeps.
+
+## Which tools the agent has
+
+`plural.hide_tools(names)` keeps tools from the agent: they are not declared on its requests, `tool_search` does not find them, and a call to one by name fails as an unknown tool. It takes effect from the agent's next model call. A read-only mode, switched by a command:
+
+```python
+def setup(plural):
+    @plural.command("readonly", host_only=True, usage="/readonly [off]")
+    async def readonly(ctx):
+        writing = ["write", "edit", "multi_edit", "bash"]
+        plural.hide_tools([] if ctx.args == "off" else writing)
+        plural.status("" if ctx.args == "off" else "read-only")
+```
+
+## Instructions for the agent
+
+`plural.instructions(text)` puts text in the agent's system prompt, so it knows something for as long as the plugin is loaded:
+
+```python
+def setup(plural):
+    plural.instructions(
+        "Tickets look like PLR-123. Read one with the ticket tool before you work on it."
+    )
+```
+
+The agent reads it as `<plugin name="tickets">…</plugin>` from the start of its next run. All plugins together get 4,000 characters, in the order they load, and `/context` shows them as `plugins`. For facts that change from run to run, such as the branch, a `before_run` hook is cheaper: the system prompt is cached.
+
+## When something goes wrong
+
+If a handler raises, the room sees `/name failed: …` and the host keeps running. A file that fails to import, has no `setup` or registers a taken name is listed as failed by `/plugins` with the reason. Replies are scrubbed of known secrets like every other event. Both the call (`command.invoked`) and the reply (`command.replied`) are kept in the session log.
+
+Next: [hooks](/docs/agents/plugins/hooks), which run when something happens instead of when someone calls them.

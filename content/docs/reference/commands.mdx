@@ -1,0 +1,74 @@
+---
+title: Slash commands
+description: Every command you can type in a room, who can run it, and what it does.
+icon: Command
+---
+
+Type `/` in the message box to list commands and skills. What a command shows opens in a panel under the composer, yours alone, and never reaches the agent. Commands marked *host* are for the host only. Viewers cannot run commands.
+
+## Talking and people
+
+| Command | What it does |
+| --- | --- |
+| `/help` | Commands and keys |
+| `/team <message>` | Write to the room. In mention mode the agent reads it, otherwise it does not see it. `@name <message>` writes to one person |
+| `/replies mention\|all` | The agent answers only `@plrl` and reads the rest as chat, or answers every message (host) |
+| `/who` | Participants |
+| `/access [allow\|deny\|revoke <name>]` | A viewer asks to write. The host answers by name |
+| `/kick <name>` | Remove someone (host) |
+| `/copy` | Copy the last reply |
+| `/settings` | Open the settings |
+| `/quit` | Leave |
+
+## Letting people in and roles
+
+| Command | What it does |
+| --- | --- |
+| `/invite [link\|once\|viewer\|revoke\|open\|approve]` | Copy the room link, make a one-time invite, or change who may join (host) |
+| `/mode open\|review` | Who may prompt directly (host) |
+| `/approver [add\|rm <name>]` | List, name or remove a participant who can answer tool calls for you (host) |
+| `/handover <name>\|cancel` | Give the host to a participant on their computer, or take the offer back (host) |
+
+## Permissions
+
+| Command | What it does |
+| --- | --- |
+| `/policy` | Show the permission rules (host) |
+| `/policy allow\|ask\|deny <tool> <pattern>` | Add a rule (host) |
+| `/policy rm <id>` | Remove a rule (host) |
+| `/danger on\|off` | The danger zone (host) |
+| `/abort` | Stop the current run (host) |
+| `/cancel <n>` | Remove a queued prompt: yours, or any as the host |
+
+## Sessions
+
+| Command | What it does |
+| --- | --- |
+| `/fork [title]` | Fork the session you host and go on in the fork (terminal) |
+| `/resume <id or title>` | Switch to another of your sessions without quitting (terminal) |
+| `/compact` | Summarize the older conversation now, keeping the newest turns as they are (host) |
+| `/usage` | Tokens spent in this session per model, for the conversation, summaries and each sub-agent |
+| `/context` | What fills the agent's prompt now, and how much of the latest request came from the cache |
+| `/import` | Show the address a chat in Claude, ChatGPT or Grok can send its conversation to (host) |
+
+## Colleagues and other sessions
+
+| Command | What it does |
+| --- | --- |
+| `/ask @name <text>` | Send a question to a colleague's [inbox](/docs/workspaces/inbox) |
+| `/task @name <text>` | Send a task |
+| `/review @name <text>` | Send a review request |
+| `/tell @name <text>` | Send a message that asks nothing |
+| `/ask <question>` (in a session you joined) | Ask its agent for a [briefing](/docs/rooms/working-together#briefings). `/ask`, `/ask --update`, `/ask give`, `/ask share off\|ask\|team` (host) |
+| `/brief` | The same as the briefing form of `/ask` |
+
+## Agent tools
+
+| Command | What it does |
+| --- | --- |
+| `/skills [search\|add\|rm …]` | List, find and install [skills](/docs/agents/skills) |
+| `/skill:<name> [request]` | Run a skill by hand |
+| `/agents [rm <name>]` | The [sub-agents](/docs/agents/sub-agents). The host creates one with a short form |
+| `/mcp [import\|add\|on\|off\|restart\|rm]` | [MCP servers](/docs/agents/mcp) |
+| `/plugins [new <name>\|rm <name>\|reload]` | List the host's [plugins](/docs/agents/plugins), create one or reload them (host) |
+| `/<plugin command>` | Run a command a plugin added. They appear in the suggestions |

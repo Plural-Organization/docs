@@ -1,0 +1,33 @@
+---
+title: Team skills
+description: Write down how the team does things once, and every agent in its rooms follows it.
+icon: ListChecks
+---
+
+A team writes down how it does things (deploys, reviews, releases) once, and every agent in its rooms
+follows it. A **team skill** is one `SKILL.md`: a name, a description of **when to use it**, and the
+instructions, in Markdown.
+
+<Callout type="warn" title="Not served by the hub yet">
+  Team skills are in the app, but Plural's hosted hub does not serve them yet. This page describes how they work.
+</Callout>
+
+## Three levels
+
+| Level | Who adds it | Applies to |
+| --- | --- | --- |
+| **Organization** | Owners and admins | Every session in the organization |
+| **Channel** | The channel's creator and admins | Every session in the channel, on top of the organization's |
+| **Session's own** | The session's owner | That session alone |
+
+A lower level's skill **replaces** a higher one of the same name. A session gets the organization's, the channel's and its own skills together. The session's owner turns off what it inherits; a session's own skills are removed, not turned off.
+
+## How a room gets them
+
+The host asks the hub every half minute and writes exactly those skills into a folder of its own, which the skill library reads after the project's skills and before the computer's. A skill added to a channel reaches every room of the channel, new or running, within half a minute.
+
+- A **project** skill of the same name wins, since the code it sits in may need it.
+- A team skill cannot be removed from the room's computer. It is turned off in Plural.
+- Team skills are text only. A skill that needs scripts or other files stays in the repository.
+
+For skills on one computer, see [Skills](/docs/agents/skills).

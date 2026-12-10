@@ -1,0 +1,5 @@
+{
+  "title": "Running it yourself",
+  "icon": "Server",
+  "pages": ["index", "relay", "cloud-host", "chat-apps"]
+}

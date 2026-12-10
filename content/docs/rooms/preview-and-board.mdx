@@ -1,0 +1,36 @@
+---
+title: Preview and board
+description: See the website the host runs beside the chat, and sketch together on a shared board.
+icon: PenTool
+---
+
+## Preview
+
+The preview shows a website running on the host's computer beside the chat, for everyone in the room (`⌘⇧P`).
+
+1. The host starts their dev server and enters its port, or opens any `http(s)` address, and the agent can open one too.
+2. Everyone sees the page. The host's own window loads it from `localhost`. Guests load it through an address the host hands out on the relay.
+3. The page reloads a moment after the agent changes files.
+4. Phone, tablet and desktop widths, reload, and *open in the browser* are in the toolbar. *Change the port* and *Stop sharing* are at the bottom.
+
+Everyone's pointer shows on the page, and a person can pick a component and send it to the agent. These work where the frame loads through the relay (guests, and a host in a browser); a host in the desktop app loads `localhost` directly, so they are not there.
+
+<Callout title="What a previewed page may do">
+  The page runs in a sandboxed frame. See [Security](/docs/security#the-preview-frame) for what it can and cannot reach.
+</Callout>
+
+## Board
+
+The board is a shared whiteboard beside the chat (`⌘⇧B`). Whoever opens it, a person or the agent, opens it for the whole room. Anyone can hide it on their own screen, and **Close for everyone** closes it.
+
+- **Tools:** select (move and resize), pen, line, arrow, box, circle, text, eraser, and delete a whole mark. Add a picture with the button, or paste or drop one.
+- **Pen** colour and width, undo your last mark (`⌘Z`), delete the selected mark (`Delete`), clear your own marks or, for the host, the whole board.
+- **Zoom** with `⌘` and the scroll wheel or the buttons, pan by scrolling. **Fit** shows everything.
+- **Everyone's cursor** and marks show live, and so do selections other people make in the room.
+- **Send to agent** sends the board to the agent as a picture with your prompt, so you can sketch a screen and ask for it.
+
+The board is dark in the dark theme and paper in the light one. Marks keep their colour, drawn in a deeper ink on paper.
+
+## Documents on the canvas
+
+The agent can put a document or a small site it wrote on the canvas beside the chat, so the room reads or tries it without leaving the page.

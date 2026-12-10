@@ -1,0 +1,30 @@
+---
+title: The apps
+description: The desktop app, the web app and the terminal client, and which one to use when.
+icon: Monitor
+---
+
+You can open the same room in all three. They differ in where they run, not in what a room can do.
+
+| | Desktop app | Web app | Terminal client |
+| --- | --- | --- | --- |
+| Where | macOS | Any browser, including a phone | Any terminal (macOS, Linux, WSL) |
+| Host a room | Yes, the app carries its engine | Yes, once a computer is linked with `plural login` | Yes |
+| Join a room | Yes | Yes, with nothing installed | Yes |
+| Organizations, channels, chat, inbox | Yes | Yes | No, rooms and the room chat only |
+| Mission control, quick prompt, tray, voice, git changes | Yes | Mission control; the rest needs the desktop | No |
+| Same UI | The shared app | The shared app | Its own screen |
+
+<Cards>
+  <Card title="Desktop app" href="/docs/apps/desktop" description="Mission control, quick prompt, the menu bar, voice, the Changes tab and automatic updates." />
+  <Card title="Web app" href="/docs/apps/web" description="plrl.host/app: join from anywhere, host from a linked computer, control it from a phone." />
+  <Card title="Terminal client" href="/docs/apps/terminal" description="plural in your project folder. Everything from the keyboard, scripts included." />
+</Cards>
+
+## Which one
+
+- **You work on a Mac and want the full workspace:** the desktop app.
+- **You join other people's rooms, or work from a phone or a computer that is not yours:** the web app.
+- **You live in a terminal, script runs or work on a server:** the terminal client. It keeps the same room open next to the apps.
+
+The desktop and web apps are one interface built from one codebase, so what is described under [Rooms](/docs/rooms) and [Workspaces](/docs/workspaces) applies to both.

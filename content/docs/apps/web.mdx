@@ -1,0 +1,101 @@
+---
+title: Web app
+description: "plrl.host/app: join a room with nothing installed, host from a linked computer, and drive your computer from a phone."
+icon: Globe
+---
+
+The web app at [plrl.host/app](https://plrl.host/app) is the same interface as the desktop app, in a
+browser. A browser cannot run a process, choose a folder or hold a host's key, so what you can do
+depends on whether a computer is linked.
+
+## Without installing anything
+
+You can always:
+
+- **Join a room** from a link: open it, or paste it on the start page, and type a name.
+- **Join a shared room** from a channel of your organization, once you are signed in.
+- Use the **organization**: channels, chat, direct messages, the inbox, context pages and connectors.
+
+## Hosting from the browser
+
+The agent runs on a computer of yours, not on a server of ours. The page reaches it through a small background program, the **daemon**, that listens on `127.0.0.1` only (port 47831). To link a computer:
+
+<Steps>
+  <Step>
+    ### Install Plural on that computer
+    Run the installer from [Install](/docs/getting-started/install#terminal), or install the [Mac app](/docs/apps/desktop), which starts the daemon for you.
+  </Step>
+  <Step>
+    ### Run `plural login`
+    It opens a browser page where you sign in and confirm that the code on it matches the one in your terminal. It also starts the daemon.
+
+    With `--no-browser`, or when no browser can open (over SSH, say), it prints an address to open anywhere. Or copy `plural login --code <code>` from **Link a computer** in the account settings of the page.
+  </Step>
+  <Step>
+    ### Start a room
+    On the start page choose a folder. A system dialog opens **on the computer**, so the page only ever holds an opaque id for the folder, never a path.
+  </Step>
+</Steps>
+
+Once linked, the page can also:
+
+- **Continue a saved session** of that computer, in the same folder, with the whole conversation.
+- **Continue a Claude Code or Codex session** from the start screen.
+- Set up the agent and its keys. Keys only go *in*: no screen shows one again.
+- Take over a host seat that someone hands to you: see [Handover](/docs/rooms/handover).
+
+<Callout title="The computer has to be awake">
+  The agent runs on that computer. If it sleeps or the daemon stops, the page cannot reach it. `plural login` starts the daemon, and `plural daemon` runs it in the foreground. `plural stop` ends every Plural process, and ends open rooms.
+</Callout>
+
+### How the page is kept out
+
+The daemon refuses anything that is not your own page: the `Host` must be loopback, the `Origin` must be a Plural web origin, and every request carries a short-lived **ticket** signed for your account and checked offline. A page signed in as another account cannot start anything. See [Security](/docs/security).
+
+Browsers treat a public page calling `127.0.0.1` differently. Chromium-based browsers are tested. If your browser asks whether the page may reach the local network, choose **Allow**. When the page cannot find the daemon, it shows how to start it and keeps looking until it does.
+
+## On a phone
+
+The same app has a phone layout: back and forward, new sessions inside an organization, and mission control as a simple list. Open the web app on a phone, sign in, and it works with the sessions of your computer.
+
+## Remote control
+
+You can drive your own computer from another device, for example start and watch a session from your phone while your laptop is open at home. It needs an account, a computer with the daemon running and awake, and a relay that serves it (the hosted one does).
+
+On the computer, open the web app, then **Settings → Computers**, under *This computer*:
+
+<Steps>
+  <Step>
+    ### Turn on
+    Your computer asks in its own dialog. Nothing is on by default.
+  </Step>
+  <Step>
+    ### Share a folder
+    Your other devices see and start sessions only in the folders you share, and you confirm each one on the computer.
+  </Step>
+  <Step>
+    ### Pair a device
+    Copy the link, open it on the phone signed in to the same account, press **Pair**, and allow the device in the dialog on the computer. The link works once, for five minutes. Send it only to yourself.
+  </Step>
+</Steps>
+
+On a computer with no screen, or when the browser cannot reach the daemon, do the same from a terminal:
+
+```bash
+plural remote on
+plural remote allow ~/code/app
+plural remote pair               # prints the link, then asks you about the device that opens it
+plural remote status
+plural remote revoke <name or key>
+plural remote off
+```
+
+<Callout type="warn" title="A paired device is the host">
+  A paired device is the host of every room it opens, permission modes included. Pair only devices that are yours. Revoking one stops the rooms it opened through the daemon; restart a room you started in a terminal if that device opened it.
+</Callout>
+
+The relay joins a browser and a computer only within one account, and every message between them is sealed and numbered, so the relay can neither read nor forge remote control. One session has one host on a computer: `plural -r` on a session that already runs says so instead of starting a second one.
+
+## Privacy
+
+The page asks before it counts anything, and sends nothing when the browser asks not to be tracked or when it is served from another address. See [Security](/docs/security#privacy).

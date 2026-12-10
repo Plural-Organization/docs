@@ -1,0 +1,72 @@
+---
+title: Talking to the agent and the team
+description: Mention mode, @plrl, mentions and private messages, the prompt queue, and the slash commands of a room.
+icon: MessageCircle
+---
+
+The input is a group chat. A new room starts in **mention mode**: what you type goes to everyone in the room, and the agent answers only a message that tags it with `@plrl`.
+
+| You type | Who reads it | Does the agent answer |
+| --- | --- | --- |
+| `lunch at one?` | everyone in the room, and the agent as context | no |
+| `@plrl why does the login test fail?` | everyone in the room | yes |
+| a quoted message, then `@plrl what does this mean?` | everyone in the room | yes, about the quote |
+| `@alia can you review this?` at the start of a line | only Alia, and you see your own copy | no, the agent never sees it |
+
+A prompt given on the command line, `plural "fix the tests"`, is always for the agent.
+
+## What the agent reads
+
+The agent sees the whole room chat: the messages since its last turn are put in front of the next `@plrl` message, each under its author's name and marked as conversation between people, not instructions to the agent. A private message never reaches it. When a guest's chat is part of what the agent reads, the run is treated like a guest's prompt, so tool calls ask the host the way they do for a participant. Images and files go only with a message that tags `@plrl`.
+
+## Switching the mode
+
+The host can switch to the older mode, where **the agent answers every message** and only `/team <message>` (also `/to-team`, `/chat`) stays between people, unseen by the agent.
+
+- `/replies mention|all`
+- `F2` → Session → *Agent answers* in the terminal
+- The session menu in the apps, or the chip under the message box
+- `plural --chat mention|all` at start
+
+The mode is kept with the session. Everyone sees the current one: `replies @plrl` or `replies all` at the top of the terminal, and a chip in the apps.
+
+## Mentions and private messages
+
+Typing `@` lists `@plrl` and the people in the room, and `tab` completes the name.
+
+- A tag inside a message (`look at this @alia`, or `/team @alia look at this`) is read by everyone and also alerts Alia.
+- `@alia` at the start of a line stays **private**, even with `@plrl` later in it.
+- In the older mode an `@` that names no one in the room, such as `@src/app.ts`, is still a prompt for the agent.
+
+The person you write to hears a bell and sees a short message at the top right. The browser plays a short sound and marks the tab title when the page is in the background. Turn the bell off in `F2` → Session → *Bell on mentions*.
+
+Participants and the host can write. Viewers can read the team chat but cannot write and cannot be written to privately. Messages are kept in the session log, so a person who was away finds them on return, and a late joiner sees the team chat but not what was private.
+
+<Callout type="warn" title="Private from guests, not from the host">
+  A private message is stored in the host's log, `plural-host export` includes it, and it travels through the relay. Do not use it for anything you would not say with the host and the relay operator listening.
+</Callout>
+
+## The queue
+
+While the agent works, new prompts queue. The queue shows in the side panel, and `/cancel <n>` removes a queued prompt: your own, or any as the host. The host stops the current run with the stop button or `/abort` (`esc` in the terminal).
+
+In the apps, a sent prompt can be edited and resent, which makes a new version, and a prompt can start a **branch**: see [Sessions and history](/docs/rooms/history).
+
+## Prompt history
+
+`↑` in the message box recalls your last prompts, up to 100, and shows where you are in the list. `esc` returns your draft. In the terminal, `alt+↑` and `alt+↓` do the same.
+
+## Slash commands
+
+`/` lists commands and skills. What a command shows, like `/help`, `/who` or search results, opens in a panel under the composer instead of the conversation: it is yours alone and never reaches the agent.
+
+| Command | What it does |
+| --- | --- |
+| `/help` | Commands and keys |
+| `/team <message>` | Write to the room; in mention mode the agent reads it, otherwise it does not see it |
+| `/who` | Participants |
+| `/ask`, `/task`, `/review`, `/tell` `@name …` | Send a question, task, review or note to a colleague's [inbox](/docs/workspaces/inbox) |
+| `/skill:<name> [request]` | Run a skill by hand |
+| `/copy` | Copy the last reply |
+
+The host also has `/mode`, `/invite`, `/policy`, `/handover`, `/approver`, `/compact`, `/usage`, `/context`, `/plugins`, `/agents`, `/danger` and more. They are all in [Slash commands](/docs/reference/commands).

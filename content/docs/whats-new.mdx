@@ -1,0 +1,67 @@
+---
+title: What's new
+description: What changed in Plural since the terminal-only days, release line by release line, and what was removed.
+icon: Sparkles
+---
+
+Plural started as one agent in one room that teammates joined from a terminal. It is now a workspace
+for teams and their agents, with a desktop app, a web app and organizations. This page walks through
+what was added, and what went away, so you can find the new docs for each.
+
+## 0.4: the workspace
+
+### 0.4.0, one interface and organizations
+
+- **The desktop app** joined the repository as a Mac app that carries its own engine: [Desktop app](/docs/apps/desktop).
+- **The web app is the same interface.** The old separate web client was retired, and `plrl.host/app` is built from the same code as the desktop app: [Web app](/docs/apps/web).
+- **Organizations, channels and shared rooms.** Rooms are shared into channels of an organization, and members join in one click: [Workspaces](/docs/workspaces).
+
+### 0.4.3, updates and context
+
+- The desktop app updates itself from **Settings** or the **File** menu, and can **open at login** without a window so the web app finds the engine running.
+- **Context pages** for the organization and each channel, which agents read and search: [Context](/docs/workspaces/context).
+
+### 0.4.4, privacy, connectors and skills
+
+- **Private and hidden rooms**, entered by the owner's yes: [Shared rooms](/docs/workspaces/shared-rooms).
+- **Direct messages** between members, invisible to admins: [Direct messages](/docs/workspaces/direct-messages).
+- **Connectors through the hub**, so no key lands on a room's computer: [Connectors](/docs/workspaces/connectors).
+- **Team skills** that every room of a channel follows: [Team skills](/docs/workspaces/team-skills).
+
+### 0.4.5, work between colleagues
+
+- **The inbox**: send a question, a task or a review to a colleague, wherever they are: [Inbox](/docs/workspaces/inbox).
+- **@Plural in the chat**: mention it in a channel, topic or direct chat and it answers from the chat, the pages and the connectors: [Plural in the chat](/docs/workspaces/plural-in-chat).
+- Channel chat with topics, files and voice messages, and profiles: [Chat](/docs/workspaces/chat).
+
+## 0.3: more than one computer
+
+- **Handing the host to someone else.** A host can give its seat to a participant on another computer, with the whole conversation, in one step: [Handover](/docs/rooms/handover).
+- **Approvers.** A participant the host names can answer other people's tool calls: [Approvals](/docs/rooms/approvals#approvers).
+- **Teammates lend their agents.** The room's agent can hand a task to a teammate's agent on their computer: [Working together](/docs/rooms/working-together).
+- **Control your computer from a phone.** Pair a device and drive your sessions from it: [Web app](/docs/apps/web#remote-control).
+- **Code mode is the default.** The agent writes a short snippet that calls the file tools, so it can read several files and filter in one step: [Code mode](/docs/agents/code-mode).
+- **Sub-agents can be turned off and on**, and a refused call no longer ends the run: [Sub-agents](/docs/agents/sub-agents).
+- **Chat apps.** Talk to a session from Telegram or Discord: [Chat apps](/docs/self-hosting/chat-apps).
+- **Plugin hooks** grew from a few to a full set, with tool, summary, input and watching events: [Plugin hooks](/docs/agents/plugins/hooks).
+
+## Also since the 0.2 line
+
+- **A prompt history** that shows where you are, in the terminal and the browser.
+- **Forking.** Copy a session into a new one, whole or from before a prompt: [Sessions and history](/docs/rooms/history).
+- **Continue a Claude Code or Codex session** from the start screen of the apps, or from the terminal with `plural import claude`.
+- **Danger zone**, a host mode where guests' edits and commands run without asking, and a container for the host that sees only the project.
+- **`plural stop`** ends every Plural process, and `plural doctor` finds duplicate installs.
+- **A faster installer** that warms the host up, calls out other copies on your `PATH` and resumes a cut-off download.
+
+## What was removed
+
+<Callout type="warn" title="Teams are now organizations">
+  The teams of earlier versions (a list of people on a relay, `plural team`, `plural ls`, team presence and
+  member certificates) were replaced by organizations. A session you saved in a team goes on as a room of its own.
+  An agent whose room is shown in a channel can still ask other rooms of the organization with `ask_session`.
+  Conflict warnings between teammates' sessions were dropped for now.
+</Callout>
+
+- **LAN, tunnel and key-only team hosting in the apps.** The desktop and web apps start rooms through the relay. The terminal client keeps `--local`, same-network and `--tunnel` for people who want them: [Sharing a session](/docs/self-hosting).
+- **Telegram and Discord in the desktop app.** The apps use Plural's own chat. The chat bridge stays available from the terminal and the command line: [Chat apps](/docs/self-hosting/chat-apps).

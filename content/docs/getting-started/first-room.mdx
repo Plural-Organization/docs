@@ -1,0 +1,67 @@
+---
+title: Your first room
+description: Start a session in a project folder, choose the agent, and see how a room looks.
+icon: Play
+---
+
+A room is one conversation with one agent in one project folder. The agent runs on **your** computer,
+with your key, and the room is the window everyone else looks through.
+
+<Tabs items={['Desktop app', 'Web app', 'Terminal']}>
+  <Tab value="Desktop app">
+    1. Press `⌘N`, or choose **Open a project folder** on the start screen.
+    2. Pick the folder with your project.
+    3. Choose who sees the session. It starts as yours alone. You can share it in a channel later.
+    4. Type a prompt and press Enter.
+
+    The sidebar groups your sessions by project. A green dot means the session is running.
+  </Tab>
+  <Tab value="Web app">
+    1. Link your computer once with `plural login` (see [Install](/docs/getting-started/install#web-app)).
+    2. On the start page choose a folder. A system dialog opens on your computer, so the page never sees a path.
+    3. Type a prompt.
+
+    The agent runs on the computer you linked, which has to be awake. The page is the window onto it.
+  </Tab>
+  <Tab value="Terminal">
+    ```bash
+    cd your-project
+    plural
+    ```
+
+    `plural` starts a host in the current directory and opens the client. Words that are not options become the first prompt: `plural "fix the failing test"`.
+  </Tab>
+</Tabs>
+
+## Pick the agent
+
+The agent is the model that answers. Without any setup a **demo agent** runs, so you can try the room. For a real one, in the app open **Settings → AI provider** (in the terminal, `F2` → Model):
+
+- **Claude Code** or **Codex**, signed in with their own login: run `claude auth login` or `codex login` once.
+- **An API key** for Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek or any OpenAI-compatible endpoint.
+- **A local model** through Ollama or another local server.
+
+See [Agents and models](/docs/agents) for the details, including environment variables for scripts.
+
+## What you see
+
+- **The timeline.** Your prompts, the agent's replies as prose, and each tool call as one compact row. An edit opens as a diff with line numbers. Long runs fold their older steps behind one toggle.
+- **The message box.** Type and press Enter. `/` lists commands and skills, `@` mentions people and the agent. While the agent works, new prompts queue.
+- **The side panel** (`⌘I`). Who is here, what waits for the host, the prompt queue, the permission rules, usage and the trace.
+
+When the agent wants to change a file or run a command, an **approval** appears above the message box.
+In the default mode it asks before it changes anything: allow once, allow for the session, reject or block.
+See [Approvals and permissions](/docs/rooms/approvals).
+
+## Bring someone in
+
+- **A teammate in your organization:** share the session in a channel, and they join in one click. See [Shared rooms](/docs/workspaces/shared-rooms).
+- **Anyone else:** send the **room link**. In the apps press **Invite**. In the terminal it is at the top of the conversation and `/invite` copies it. Whoever opens it waits until you let them in. See [Letting people in](/docs/rooms/letting-people-in).
+
+<Callout title="The room link does not expire">
+  It works for any number of people you let in, and it stays the same when you resume the session. Revoke it with `/invite revoke` if it leaks.
+</Callout>
+
+## Come back later
+
+A session is kept on your computer with its folder, its title and the whole conversation. Open it from the sidebar in an app, or run `plural -r` in a terminal. See [Sessions and history](/docs/rooms/history).

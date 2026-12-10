@@ -1,0 +1,17 @@
+{
+  "title": "Workspaces",
+  "icon": "Building",
+  "pages": [
+    "index",
+    "organizations",
+    "channels",
+    "shared-rooms",
+    "chat",
+    "direct-messages",
+    "inbox",
+    "context",
+    "connectors",
+    "team-skills",
+    "plural-in-chat"
+  ]
+}

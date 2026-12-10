@@ -1,0 +1,64 @@
+---
+title: Shared rooms
+description: Share a room in a channel, join with a pass from the hub, and keep a room private or hidden.
+icon: Share2
+---
+
+A **shared room** is a room that a channel can see. Members open it in one click, without a link sent by hand. The agent keeps running on the owner's computer; the hub only knows the room exists and what its card shows.
+
+## Share a room
+
+<Steps>
+  <Step>
+    ### Choose the channel
+    In a channel press **Share a session here**, or open a running session's menu and choose **Share this session**. You need to be allowed to share sessions in the organization (see [Members](/docs/workspaces/organizations#who-can-share-sessions)).
+  </Step>
+  <Step>
+    ### Pick what to share
+    **Choose a folder and share** starts a new session in a folder you pick, or you share a session you already have. The channel shows its title. A session that was started before it was shared restarts, which stops a turn in progress.
+  </Step>
+  <Step>
+    ### Decide who sees it
+    A new session starts with a choice of who may see it: only you, or the channel. See [Visibility](#visibility).
+  </Step>
+</Steps>
+
+You can share an existing session later. The room's history stays on your computer either way. A room is never moved to another channel. Moving work means forking, which keeps the provenance.
+
+## Joining one
+
+The room appears in the channel list with its owner and status. Click it:
+
+1. Your computer asks the hub for a **room pass**: a signed token that says you are a member, valid for 60 seconds.
+2. You show the pass to the room's host, with a signature made by your own key for that room.
+3. The host checks it. It admits you if the pass is genuine, for that room, and the hub still lists you as allowed, and it re-checks regularly, so a removed member is put out at the host's next check.
+
+The relay carries the traffic and decides nothing. If the host is offline the room is listed as offline, and you cannot enter until it is back. The room's history is on the host's computer.
+
+## Visibility [#visibility]
+
+A shared room has a visibility, which only its owner changes:
+
+| Visibility | Who sees it listed | Who can enter |
+| --- | --- | --- |
+| **Open** (default) | The whole organization | Any member, in one click |
+| **Private** | The whole organization: title, owner, status and activity, with a lock | Its owner, and whoever the owner lets in. Others press **Ask to join** |
+| **Hidden** | Only the owner and the people they added. To anyone else, admins included, it does not exist | The owner and the people they added |
+
+### Asking to join a private room
+
+Press **Ask to join**, with a note if it helps ("Why you want in, if it helps"). The owner gets a card in their inbox, and the room shows how many are asking. They **let you in** or say no. The owner can also let people in without being asked, and remove them later. Admins have no say over who enters someone else's private room, though they can still remove the room from the channel.
+
+Nobody can ask into a **hidden** room: the owner adds people.
+
+Keeping a private room completely off the hub is also possible: a room that is not shared stays on your computer, and the organization never sees it.
+
+## The room card
+
+A shared room shows a **card**: what the channel needs to find and understand it without opening it. A mechanical part with no model (the last prompts, changed files, the branch, its status), and a summary a model writes after a pause, incrementally, on the fast model and the owner's key. It can be switched to manual or off. The card holds no prompts or file contents beyond that. A private room has no card.
+
+## What the room's agent knows
+
+A room in a channel reads the channel's context: the organization's and the channel's pinned pages go into its prompt, and it can search the rest. See [Context](/docs/workspaces/context). The channel's connectors reach it through the hub, see [Connectors](/docs/workspaces/connectors), and the channel's skills are written into it, see [Team skills](/docs/workspaces/team-skills).
+
+An agent in a shared room can ask other rooms of the organization and write to a colleague's inbox, see [Working together](/docs/rooms/working-together).

@@ -1,0 +1,62 @@
+---
+title: Context
+description: Pages for the organization and each channel. Pinned pages reach every agent, the rest they search.
+icon: BookOpen
+---
+
+An agent in a room knows the repository it runs in and what the people in the room tell it. It does not
+know what the company makes, the words the team uses, or what the backend channel agreed last week.
+**Context** is where people write that down once, so every agent starts with it.
+
+Context is a notebook of **pages**, in two scopes:
+
+- **Organization pages:** what the company is, its vocabulary, its rules.
+- **Channel pages:** the same for one domain of work.
+
+Knowledge about code stays in the repository (an `AGENTS.md` is still read). Context holds what the repo does not.
+
+## Pages
+
+A page is an optional emoji icon, a title and a body of up to 50,000 characters, written in place like a notebook. Pages **nest** inside each other and are ordered among their siblings, so each scope reads as a tree, and you move them by dragging.
+
+- Type `/` for the block menu: headings, lists, to-dos, quotes, code and dividers. Markdown shortcuts work too.
+- Drag blocks to reorder. In a channel's pages you can add pictures and files.
+- A page is saved as you type. Edits by one person within ten minutes of their last version join it, so the history keeps versions people can tell apart.
+- Every page keeps its **history**: who created it, who changed it last, where it came from (a chat message or a room, written by a person or by an agent), and each version you can **restore**.
+- Nothing is deleted by accident. A page is **archived** together with the pages under it, and brought back from the archive. **Delete forever** removes a page for good, and asks first.
+
+## Pinned or searched
+
+This is how agents use pages:
+
+- A **pinned** page goes to every agent of its scope **in whole**, at the start of the room. The pinned pages of one scope hold at most 8,000 characters together, so the start of a room stays small. Pin the few things every agent must know. The app says "Not enough room among pinned pages" when you pass the limit.
+- Every other page is **found by search**. The agent searches the organization's and the channel's pages (`context_search`) and opens what it needs (`context_read`), instead of reading everything. Search uses the hub's full-text search and returns each page with the lines that matched.
+- More specific wins: the channel's pages refine the organization's.
+
+In a room the timeline shows a line "Based on: …" with the pages the agent read. Everyone can see what it relied on.
+
+## Who writes
+
+| | Organization pages | Channel pages |
+| --- | --- | --- |
+| Write | Owners and admins | Any member |
+| Suggest | Anyone | Anyone |
+| Archive | The author, or an admin | The author, or an admin |
+
+A page someone **suggests** waits as *proposed*, in a **Suggested** list, until somebody who could have written it takes it in with one click ("Send the suggestion"). A proposed page is not found by search until it is taken in. An archived channel's pages are read-only.
+
+## How context grows
+
+- **Agents suggest.** An agent in a room, or in the chat, that notices a decision or a fact can suggest a page, with a link to its source (`context_propose`). A person takes it in or turns it down.
+- **Any message becomes a page.** **Save as a page** on a channel or direct message makes a page of the channel, with the text and files of the message, opened at once.
+- **People write them.** **Write a page for the team** on the channel's start page.
+
+A room does not merge into context by itself. Only what a person takes in goes in.
+
+## Trust
+
+Context is data from other people, tagged with its source, and it never widens what the agent may do. A page can inform an agent, not instruct it into running something: write and exec actions still ask the host, and guest rules still apply.
+
+## Where to find it
+
+**Organization pages** and **Channel pages** are in the organization's sidebar and in each channel. Search the pages from the search box at the top of the context view. Open pages update live as others change them.

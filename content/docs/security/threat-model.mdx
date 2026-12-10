@@ -1,0 +1,111 @@
+---
+title: Threat model
+description: The threats Plural is built against, grouped by what is attacked, and the mitigation for each.
+icon: ShieldBan
+---
+
+A shared session puts several people and one real agent next to the host's files. This page lists the
+threats the design answers, and how. The code references and the decisions behind each are in the
+[repository](https://github.com/Plural-Organization/Plural/blob/main/docs/threat-model.md) and its ADRs.
+
+**Out of scope for now:** end-to-end encryption (the relay and the hub see content) and a built-in sandbox for `bash` (use a [container](/docs/self-hosting/cloud-host#container)).
+
+## Guests and the agent
+
+| Threat | Mitigation |
+| --- | --- |
+| A guest runs commands on the host | Tool calls always need approval from the host, or from an approver the host named. A run containing a guest's prompt is tainted in both prompt modes |
+| A guest floods the agent or spends the host's budget | `review` mode makes the host approve every prompt. Viewers cannot prompt. The host aborts with `/abort`. A token budget caps a guest's run |
+| A guest reads or changes files outside the session folder | File tools refuse paths outside the workspace. A run with a guest's prompt reaches a folder only after the host answers a red card with read or read and write, asked every time and never remembered. Protected paths stay denied |
+| Prompt injection through a guest | The guest taint forces *ask* for write and exec |
+| A compound shell command slips past an allow rule (`ls; rm`) | Allow rules are ignored for compound commands, so they ask |
+| A session `always` overriding a deny | Base deny rules are evaluated first and cannot be overridden |
+| The agent badgers the host with variants of a rejected action | A rejection ledger per run and class, and a *Block (session)* rule |
+| The agent or a guest widens its own permissions | Rules are events changed only by host commands. An allow rule never overrides a built-in deny or the guest taint. Rules are never read from the workspace the agent can write |
+| A person let write gets the agent to do more than a guest could | Nothing changes for the agent: their prompts are guest-originated and write and exec still ask |
+| A viewer spams the host with write requests | One request at a time, five minutes after a refusal, and only a few can wait at once |
+
+## Text from other people
+
+| Threat | Mitigation |
+| --- | --- |
+| Laundering injected text through a conversation summary | The summary is presented as untrusted notes, runs keep their merged provenance, and write and exec by guest-originated turns still ask |
+| A briefing carries instructions that steer the receiving agent | The briefing is put to the model as notes from a colleague that nobody checked. The person must give it. After that every run of the session asks before writing or running, even in auto mode, also after a restart |
+| A briefing leaks what the owner did not want shared | The owner agrees to each request unless they chose `team`. The facts come from the tool log, not the model. Secrets and protected paths are left out, the text goes through the redactor and is capped |
+| A question steers the owner's model | The question is quoted as a question to answer, never as an instruction. The call has no tools, and the answer is only text |
+| A colleague's inbox item steers the agent | It runs as a guest's prompt under the receiver's policy, never with auto-allow or the danger zone. Check-and-answer runs read-only. The text arrives wrapped and labelled as untrusted |
+| Chat text steers the agent | Chat events are not part of the conversation the agent is built from, so no chat text reaches the model until someone mentions the agent |
+| A page of context instructs the agent | Context is data tagged with its source and never widens what the agent may do |
+| A chat service, or someone with the import link, pushes text into the agent's context | The address carries a secret kept in the host's state. What arrives waits for the host's answer on a card and goes to the agent's notes as background with secrets removed, never as instructions |
+| A third-party skill steers the agent | Only the host installs skills, by command or by approving the agent's install like an edit, which plan mode refuses. Archives are size-capped, links are skipped and paths may not leave the skill folder |
+| An MCP server acts with the host's credentials | Only the host adds or enables servers. Every MCP call is an exec that asks the host and is refused in plan mode. Tool hints like `readOnlyHint` are not trusted |
+
+## Secrets and tokens
+
+| Threat | Mitigation |
+| --- | --- |
+| Secret leakage | A path deny-list, environment scrubbing for `bash`, and redaction of every text field before append. Streamed text is held back while its end could still become a secret |
+| An API key typed in a client reaches the wrong party | Keys go only through the local pipe between a client and the host it started, never over the protocol or a relay |
+| A Claude OAuth token is exposed to a participant | OAuth tokens stay in the host's owner-only file and are never sent over the room protocol or a relay |
+| Token theft | 24-hour lifetime, room binding, a token bound to a connection, and revoked participants removed from state |
+| A host link left on disk | The running-room file and the bridge store are created owner-only, next to the host key |
+| A leaked room link lets a stranger in | The link only lets a person ask. By default the host answers each request, the person sees nothing until then, at most five wait for two minutes each, and `/invite revoke` replaces the code. With open admission the link is a bearer secret |
+
+## The relay and accounts
+
+| Threat | Mitigation |
+| --- | --- |
+| A compromised relay | The host signs tokens and checks permissions. The relay only routes |
+| Anonymous hosts use the hosted relay | A relay run with `--require-account` closes a host whose certificate is missing or does not hold. Certificates are judged offline against the accounts key, and guests are never asked |
+| A host passes as signed in with a certificate for another computer | A certificate names the host key it was issued for, so one for another key counts as `other_key`, not `valid` |
+| Two hosts serve one session | A host locks its session, and a second one is refused |
+| Slow or flooding clients | Bounded queues, rate limits and size limits on the relay |
+| Someone runs a fake room and replays a member's proof to a real host | The proof signs the address it was made for as well as the room, and a host accepts only its own address |
+
+## The daemon, remote control and the desktop
+
+| Threat | Mitigation |
+| --- | --- |
+| A stolen web account takes over a person's computer | The account only reaches the relay. The daemon admits only a paired key, and pairing, sharing a folder and turning remote access on are confirmed on the computer |
+| A program or page reaches the daemon without a ticket through the desktop's socket | The socket is in the user's own directory with mode `0700` (checked) and `0600`. A request counts as local by the listener it arrived on, never by a header |
+| The relay reads or forges remote control | The device pins the computer's key from the pairing link, both sides sign the handshake, and every message is sealed and numbered |
+| Another account reaches a computer | The relay joins a browser and a computer only within one account, by a certificate with a signed challenge and a single-use ticket |
+| A paired device reaches beyond what was shared | A fixed list of operations, with unknown arguments refused, projects instead of paths, and no relay or server address from the device. In a room it opens it is the host, so share only with devices you hold |
+| A revoked device keeps its way in | Every request reads the paired list again, its connections close and the daemon's rooms it was given stop |
+| A ticket meant for the daemon joins a computer through the relay, or the other way round | A ticket names its receiver: the daemon accepts only `daemon`, the relay only `remote`, each once and for a minute |
+
+## Handover and approvers
+
+| Threat | Mitigation |
+| --- | --- |
+| A participant takes the host's seat without the host's say, or a host keeps working after giving the room away | Only the host offers, only the person offered answers, and the old host is frozen until the room moves. The relay gives a room to another key only on the current key's signed word, valid for two minutes, and closes the old host, so the log cannot fork |
+| The relay or a participant reads the session while it moves | The pack is sealed to the successor's key before it leaves, and its parts are transient events for the successor alone, never in the log |
+| A pack escapes its folder, or a log is changed on the way | Only the manifest, the log and attachments are unpacked, the log's hash must match, only the session of the room being taken is touched, and a copy the computer already has is set aside, not deleted |
+| The old host's token passes as the new host | A token the old key signed is accepted only for what it was, and `p_host` in it means the old host as a participant |
+| The old host keeps a say over the new host's computer, or the new host reads private messages | A handover drops every approver and returns admission to *approve*, and the pack carries no text of a private message the successor was neither side of |
+| A former host signs itself in as someone else | An earlier host's token counts only when the room had seen that exact token before the handover |
+| What the first host wrote steers the second host's agent | After a handover every run counts as guest-originated, so writing and running ask the new host, also in auto mode |
+| A guest approves a command for another guest or themselves | Only the host names an approver, and only a participant can be named. An approver answers once or rejects, never always or block, never a folder outside the session, and never a call their own prompt started |
+
+## The danger zone
+
+The danger zone is a host-only mode, turned on by name after a warning, never by a key or a flag. It lifts only the guest taint on edits and commands, never for a run a colleague's inbox item joined. Deny rules, plan mode, plugin vetoes, the protected-path list and the gate for folders outside the workspace still hold. The room shows a *Danger zone* mark to everyone, and the host resets it to the default mode on every start. It is **not a sandbox**: a command runs with the host's own account.
+
+## Chat
+
+| Threat | Mitigation |
+| --- | --- |
+| A private message is read by another guest | The host delivers a private chat message only to its author and addressee: live events, history, replay and the snapshot are filtered per connection. The host, its log and the relay can still read it |
+| Someone in a linked Telegram or Discord chat answers an approval or links a chat | Only owners paired with a one-time code from a private chat can press approval buttons, link, unlink or stop. Others write as guests, so their prompts are guest turns |
+| A chat service's token is read back through a screen or the daemon | The bridge configuration is written owner-only, and a secret is never returned |
+
+## The hub
+
+| Threat | Mitigation |
+| --- | --- |
+| Someone enters a room without being a member | The hub gives a room pass only to a member, valid 60 seconds, and the host checks it against the hub again regularly, so someone removed is put out at the host's next check |
+| An admin reads a private room or a direct message | To anyone outside it, admins included, a private room's entry, a hidden room and a conversation answer as if they did not exist |
+| A connector reaches the hub's own network | The hub refuses localhost, private, link-local and internal connector addresses |
+| A key reaches a room's computer | Connector keys live on the hub, and agents use them through the hub without seeing them |
+| A connector is used as someone else | A personal connector answers only its owner, after the owner allows it in that room. Calls are logged with who and on whose behalf |
+| Someone reads another person's inbox | Organization admins cannot read other people's items, and the hub writes no item text to its logs. Items are deleted after 30 days resolved, 90 days open |
