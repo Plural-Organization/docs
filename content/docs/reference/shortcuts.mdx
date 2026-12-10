@@ -1,0 +1,45 @@
+---
+title: Keyboard shortcuts
+description: Keys for the terminal client. The desktop app's shortcuts are on its own page.
+icon: Keyboard
+---
+
+The desktop and web apps' shortcuts (`⌘N`, `⌘J`, `⌘K`, `⌥Space` and the rest) are in [Desktop app](/docs/apps/desktop#keyboard-shortcuts).
+
+## Terminal client
+
+| Key | Action |
+| --- | --- |
+| `enter` | Send |
+| `shift+enter`, `ctrl+j` | New line |
+| `shift+tab` | Cycle the permission mode (host) |
+| `esc` | Interrupt the run (host) |
+| `pgup`, `pgdn`, mouse wheel | Scroll the conversation |
+| `ctrl+f` | Search the conversation. `enter` goes to an older match, `shift+enter` to a newer one, `esc` closes. Words must all match. `is:failed`, `is:prompt`, `is:tool`, `is:chat`, `is:reply` and `by:name` narrow it down |
+| `end` | Jump to the latest message (when the input is empty) |
+| `alt+↑`, `alt+↓` | Previous or next prompt |
+| `ctrl+o` | Expand or collapse tool details |
+| `ctrl+b` | Show or hide the side panel |
+| `ctrl+y` | Copy the last reply |
+| `ctrl+v` | Attach the image on the clipboard to the next prompt. Backspace in an empty input removes it |
+| `F2` | Settings |
+| `ctrl+c` | Clear the input, press twice to quit |
+| `tab` | Complete a `/` command or an `@` mention |
+
+Selecting text with the mouse copies it. Hold the terminal's bypass key (`shift`, or `option` in some terminals) for the terminal's own selection.
+
+## Approval cards
+
+| Key | Action |
+| --- | --- |
+| `y` | Allow once |
+| `a` | Allow and remember the suggested pattern for the session |
+| `n` | Reject |
+| `b` | Block this kind of action for the session |
+| `e` | Edit a proposal before approving it |
+| `v` | Let a person in as a viewer (join request) |
+| `r`, `w` | Open a folder outside the room for reading, or for reading and writing |
+| `1` to `4` | Pick an answer to the agent's question |
+| `tab` | Move between the prompt and what waits for you |
+
+Keys are ignored for a moment after a card appears, and a card never takes the keys of a prompt you are typing.

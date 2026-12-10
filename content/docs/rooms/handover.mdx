@@ -1,0 +1,66 @@
+---
+title: Handing over the host
+description: Give your seat to a participant on another computer, with the whole conversation and the same room link.
+icon: ArrowLeftRight
+---
+
+When you have to go, you can give your seat to a participant. The room moves to their computer: the
+same link, the same conversation, **their** model key and **their** folder. You stay in the room as a
+participant.
+
+A host is one person on one computer, which used to mean that if the host left, the session was gone
+with them. Handover removes that single point of failure without anyone copying files or restarting.
+
+## Handing it over
+
+<Tabs items={['Apps', 'Terminal']}>
+  <Tab value="Apps">
+    Open the menu of a person in the people list and choose **Hand over the host**. They get a window they cannot miss, *Bob wants to hand you the host*, with **Yes, take over the host** and **No, thanks**.
+
+    **Yes** asks for the folder with the project on their computer, in the system's own folder dialog. The Plural program that runs there starts the new host, and the page becomes the new host's: same room, same history.
+
+    It needs the page signed in and Plural running on that computer. Without it, the window shows the same set-up steps as starting a room, and a command to run in a terminal on that computer, in the folder the agent should work in.
+  </Tab>
+  <Tab value="Terminal">
+    ```text
+    /handover alia          # offer your seat to Alia
+    /handover cancel        # take the offer back
+    ```
+
+    Alia sees a card, presses `y` in her terminal, and the room moves to her computer. Her terminal opens the system folder dialog for the folder the agent will work in, or asks for a path when there is no dialog.
+  </Tab>
+</Tabs>
+
+## Conditions
+
+- The session is on a relay: not `--local`.
+- The person is connected and able to write.
+- While they take it, you cannot start anything new, and once the session is packed nobody can add to it.
+- An offer nobody answers, or a takeover that stalls, lapses after five minutes. If taking it fails, they stay in the room and you can offer again.
+- `/handover cancel` takes the offer back.
+
+## What moves, and what does not
+
+| Moves | Stays behind |
+| --- | --- |
+| The whole conversation (the event log), attachments and trace | Your model key, plugins and MCP servers (theirs apply) |
+| The room, its link and the title | Your folder: the new host picks its own |
+| Participants and their access | Your approvers, and an open room link (the new host is asked about newcomers again) |
+| Chat messages, apart from private ones the new host was not part of | The text of private messages the new host was neither side of |
+
+The new host needs the same code in their folder. The card tells which repository, branch and commit the session was on, and the new host sees notes if their folder is another repository, another commit, or if you had uncommitted changes that did not come along.
+
+<Callout type="warn" title="After a handover every run asks">
+  What you wrote before is, to the new host, what a guest wrote. So every run asks before it writes or runs anything, even in auto mode, until you start a new session.
+</Callout>
+
+## How it stays safe
+
+- Only the host offers, and only the person offered answers.
+- The old host is frozen until the room moves, so there is one host and the log cannot fork. The relay gives the room to another key only on the current key's signed word, valid for two minutes, and closes the old host.
+- The pack is sealed to the new host's key before it leaves your computer, and the relay and other participants never read it.
+- A pack can only unpack its own session, and the log's hash must match.
+- A handover drops every approver and returns admission to *ask me*.
+- Tokens your old key signed keep working for the people they were issued to, and your old host token means *you as a participant*.
+
+The details are in the [threat model](/docs/security/threat-model) and ADR 0019.

@@ -1,0 +1,196 @@
+---
+title: Plugin hooks
+description: "Run a plugin function when something happens: guard tool calls, change arguments and results, add context, and watch a run."
+icon: Anchor
+---
+
+`plural.on(event)` runs a function when something happens instead of when someone calls it. This page lists every hook. For the basics of a plugin, see [Plugins](/docs/agents/plugins).
+
+| Hook | When it runs | Can it change things |
+| --- | --- | --- |
+| [`tool_args`](#changing-a-calls-arguments) | First, on every tool call | Replace the arguments |
+| [`tool_call`](#guarding-tool-calls) | Before the host's policy | Deny, or make it ask. Never looser |
+| [`tool_result`](#changing-what-a-call-gives-back) | After a call ran | Replace the result text |
+| [`context`](#changing-what-the-model-is-sent) | Before every model call | Change message text |
+| [`session_start`](#when-the-plugins-load) | After plugins load | Set up, check the environment |
+| [`input`](#rewriting-a-prompt) | When a run starts | Rewrite the prompt |
+| [`before_run`](#before-a-run) | Just before a run | Add a note for the agent |
+| [`run_end`](#after-a-run) | After every run | React, even prompt as the host |
+| [`summary`](#writing-the-compaction-summary) | At compaction | Write the summary |
+| `tool_start`, `tool_end`, `message_end`, `compaction` | As a run goes | Watch only |
+
+Every hook gets 5 seconds unless noted (120 seconds for `session_start`, `run_end` and `summary`). One that raises or runs late is skipped, or counts as the safe answer where that is stated.
+
+## Guarding tool calls
+
+A `tool_call` hook sees every tool call the agent makes before the host's policy is applied, and can make the host **stricter, never looser**:
+
+```python
+def setup(plural):
+    @plural.on("tool_call")
+    async def guard(call, ctx):
+        if (
+            call.name == "bash"
+            and "git push" in call.args.get("command", "")
+            and "main" in call.subject
+        ):
+            return plural.deny("pushes to main go through review")
+        if call.name == "edit" and call.subject.startswith("migrations/"):
+            return plural.ask("migrations need a second look")
+```
+
+| | |
+| --- | --- |
+| `call.name`, `call.risk`, `call.subject`, `call.args` | the tool, `read`/`write`/`exec`, what it acts on, and its arguments |
+| `call.author_id`, `call.role` | who started the run the call belongs to |
+| `return plural.deny(reason)` | refuses the call. The agent is told the reason and not to retry |
+| `return plural.ask(reason)` | the host approves it even in auto mode. The card shows `<plugin> plugin: <reason>` |
+| return nothing | the policy decides as usual |
+
+Any deny wins. There is no allow: a call the policy refuses, or one plan mode forbids, never reaches the hook. A hook that raises or takes longer than 5 seconds counts as `ask`, so a broken guard makes the host ask rather than let a call through.
+
+## Changing a call's arguments
+
+A `tool_args` hook runs first on every tool call and may replace its arguments, for example to fix a command or add a flag:
+
+```python
+def setup(plural):
+    @plural.on("tool_args")
+    async def use_uv(call, ctx):
+        if call.name == "bash" and "pip install" in call.args.get("command", ""):
+            command = call.args["command"].replace("pip install", "uv pip install")
+            return {**call.args, "command": command}
+```
+
+It gets `call.name`, `call.args`, `call.author_id` and `call.role`, and returns the new arguments as a dict, or nothing to leave them. Hooks run in turn, each seeing what the one before returned. The changed call is then validated against the tool's parameters and put to `tool_call` hooks and the policy like any other, so a hook cannot make a call more permitted than its new arguments are. The room sees the call as it ran.
+
+## Changing what a call gives back
+
+A `tool_result` hook runs after every tool call that ran, before the model sees the result, and may replace its text: hide a secret, shorten noisy output, or add a hint to an error:
+
+```python
+def setup(plural):
+    @plural.on("tool_result")
+    async def hint(result, ctx):
+        if result.is_error and "ModuleNotFoundError" in result.content:
+            return result.content + "\nhint: run `uv sync` first"
+```
+
+It gets `result.name`, `result.risk`, `result.subject`, `result.args`, `result.content`, `result.is_error`, `result.author_id` and `result.role`, and returns the new text, or nothing to leave it. The text is cut at 200,000 characters, and whether the call failed stays as it was. The room and the session log get the result as the hooks left it. A call that was denied or aborted never reaches the hook.
+
+## Changing what the model is sent
+
+A `context` hook runs before every model call and may change the text of the messages it is sent: shorten old output, mask a value, or add a reminder to the latest message. The session's history keeps the original, so the next call starts again from it:
+
+```python
+def setup(plural):
+    @plural.on("context")
+    async def remind(context, ctx):
+        last = context.messages[-1]
+        if last.role == "user":
+            last.content += "\n\nRun the tests before you say it is done."
+```
+
+`context.system` is the system prompt, to read. `context.messages` holds each message with `role` (`user`, `assistant` or `tool`), `content` and, for a tool result, `tool`. Set `content` to change a message. Messages cannot be added or removed, so a tool result never loses its call.
+
+<Callout type="warn" title="Mind the cache">
+  A model reads the start of its prompt from the provider's cache, so a change to an older message makes every later call pay for the whole prompt again. With the Claude Code, Codex or Grok CLI it also starts their session over, since they keep the conversation themselves. Prefer changing the latest messages.
+</Callout>
+
+## When the plugins load
+
+A `session_start` hook runs after the plugins load: when the host starts and after every `/plugins reload`, `new` or `rm`. It gets `session.room` and `session.workspace`, and `ctx.reply` and `ctx.run` work. Use it to check the environment or set the first status line. It has 120 seconds, and if it fails the room sees why.
+
+```python
+@plural.on("session_start")
+async def ready(session, ctx):
+    plural.status("watching tests")
+```
+
+## Rewriting a prompt
+
+An `input` hook runs when a run starts and may rewrite the prompt the agent gets, for example to expand a shorthand:
+
+```python
+def setup(plural):
+    @plural.on("input")
+    async def fix(prompt, ctx):
+        if prompt.text.startswith("!fix "):
+            return "Fix this bug and run the tests: " + prompt.text.removeprefix("!fix ")
+```
+
+It gets the same `prompt` as a `before_run` hook and returns the new text, or nothing. The room keeps showing what the person typed. The agent and the session log get the rewritten prompt. It runs for the prompt a run starts with, not one that joins a run already going.
+
+## Before a run
+
+A `before_run` hook can hand the agent context just before a run starts, such as the branch or the tests that fail:
+
+```python
+def setup(plural):
+    @plural.on("before_run")
+    async def branch(prompt, ctx):
+        name = (await ctx.run("git", "branch", "--show-current")).strip()
+        return f"current branch: {name}"
+```
+
+It gets `prompt.prompt_id`, `prompt.text`, `prompt.author_id` and `prompt.role`, and returns text or nothing. The text goes to the agent as a note from the plugin right before the prompt, never into the system prompt, and is kept in the session log. A note that repeats the plugin's latest one is left out. Notes from all plugins together are capped at 8,000 characters. Unlike a briefing, a plugin's note does not make the agent ask before every change: it is the host's own code.
+
+## After a run
+
+A `run_end` hook runs after every run, in the background:
+
+```python
+def setup(plural):
+    @plural.on("run_end")
+    async def tests(run, ctx):
+        if run.reason == "stop" and any(path.endswith(".py") for path in run.files):
+            output = await ctx.run("pytest", "-q")
+            await ctx.reply(output.strip().splitlines()[-1])
+```
+
+| | |
+| --- | --- |
+| `run.reason`, `run.error` | `stop`, `aborted`, `error` or `limit`, and the error if any |
+| `run.author_id`, `run.role` | who started the run |
+| `run.files` | files the agent edited or wrote in this run, relative to the workspace |
+| `run.input_tokens`, `run.output_tokens` | what the run used |
+| `await ctx.prompt(text, follow_up=True, display=None)` | prompts the agent **as the host** |
+
+A run started by a `run_end` prompt does not fire `run_end` again, so hooks cannot keep the agent going on their own. Such a prompt is the host's, so it is not reviewed and does not taint the run: do not paste a guest's text into it.
+
+## Writing the compaction summary
+
+When the conversation grows too long for the model, the host summarizes its older part and keeps the newest part as it is. A `summary` hook can write that summary instead of the model:
+
+```python
+def setup(plural):
+    @plural.on("summary")
+    async def notes(event, ctx):
+        text = await ctx.run("my-summarizer", "--max-words", "400", event.conversation[-100_000:])
+        return f"{event.previous or ''}\n{text}".strip()
+```
+
+It gets `event.conversation`, the part being summarized written out as text, `event.previous`, the summary the last compaction left or `None`, and `event.messages`, how many messages are summarized. It returns the summary text, or nothing to let the model write it. The first hook that answers wins, and the list of files read and changed is added either way.
+
+## Watching the agent work
+
+Four events let a plugin follow a run as it goes, to log it, count things, mirror it to another tool or keep `plural.status` up to date:
+
+```python
+def setup(plural):
+    calls = {"n": 0}
+
+    @plural.on("tool_start")
+    async def count(call, ctx):
+        calls["n"] += 1
+        plural.status(f"{calls['n']} tool calls, last: {call.name}")
+```
+
+| Event | Gets |
+| --- | --- |
+| `tool_start` | `call.run_id`, `call.call_id`, `call.name`, `call.risk`, `call.subject`, `call.args`: a call the agent made, before it is approved and run |
+| `tool_end` | `result.run_id`, `result.call_id`, `result.name`, `result.content`, `result.is_error`: what the call gave back |
+| `message_end` | `message.run_id`, `message.message_id`, `message.text`, `message.thinking`: a reply of the agent, whole |
+| `compaction` | `event.run_id`, `event.summary`, `event.tokens_before`: the conversation was summarized |
+
+These hooks only watch: what they return is ignored, and they cannot change or stop the run. They get the events in order, in the background, so a slow one never holds up the agent or the room. If more than 1,000 events wait for the plugins, new ones are dropped.

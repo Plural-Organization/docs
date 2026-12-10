@@ -1,0 +1,86 @@
+---
+title: How Plural fits together
+description: The host, the hub and the relay, organizations, channels and rooms, roles, and what stays on your computer.
+icon: Layers
+---
+
+Plural has a few moving parts. Knowing which one does what makes everything else in these docs easier
+to follow, and tells you what leaves your computer and what never does.
+
+## The parts
+
+| Part | Where it runs | What it does |
+| --- | --- | --- |
+| **Host** (`plural-host`) | Your computer | Runs the agent, keeps the session log, decides what the agent may do and what leaves the machine. Open source. |
+| **Apps** | Your computer or your browser | The desktop app, the web app at `plrl.host/app` and the terminal client. One interface for the first two. Open source. |
+| **Relay** | Plural's servers, or your own | Carries live room traffic between the host and the people in a room. It decides nothing and stores nothing. |
+| **Hub** | Plural's servers | Organizations, channels, the list of shared rooms, chat, context pages, each person's inbox and connectors. Closed source. |
+| **Accounts** | Plural's servers | Who you are, and which computers are yours. Part of the same backend as the hub. |
+
+The agent never runs on a server of ours. It runs on the host's computer, under the host's key, and a
+room is a window onto it.
+
+<Callout title="Why a relay?">
+  A host usually sits behind a home or office network. Instead of opening a port, it connects *out* to the
+  relay, and so does every guest. The relay only passes frames between them. You can run your own, see
+  [Running a relay](/docs/self-hosting/relay).
+</Callout>
+
+## Organizations, channels and rooms
+
+```text
+Organization ── pages, connectors and skills for the whole company
+  ├─ Channel (backend, frontend, business …)
+  │    ├─ chat and topics
+  │    ├─ pages, connectors and skills of the channel
+  │    └─ Rooms shared in it
+  ├─ Direct messages
+  └─ People
+```
+
+- **Organization.** The people of one company or team, who are accounts. A member sees every channel and every shared room at once. Roles are *owner*, *admin* and *member*.
+- **Channel.** A domain of work. It holds chat, shared context, the connectors and skills that are turned on for it, and a list of rooms. A channel is not a repository.
+- **Room.** A live session with one agent, in one project folder, on one computer. A room can be your own, or *shared* in a channel. A shared room is open to the channel, private (listed, entered by the owner's yes) or hidden.
+- **Your own rooms.** A room you start outside any channel is yours and stays on your computer until you share it.
+
+See [Workspaces](/docs/workspaces) for how to set these up.
+
+## Roles inside a room
+
+| Role | Can |
+| --- | --- |
+| **Host** | Everything: runs the agent, answers approvals, sets permission modes and rules, lets people in, hands the seat to someone else. One per room. |
+| **Participant** | Chat and prompt the agent (as the host allows). Their prompts carry their name. |
+| **Viewer** | Read. A viewer can ask the host for the right to write. |
+| **Approver** | A participant the host names to answer other people's tool calls when the host steps away. |
+
+The host's seat is not tied to a computer for ever: [it can be handed to a participant](/docs/rooms/handover).
+
+## How the agent is kept in check
+
+Three ideas carry the security model:
+
+1. **The host decides.** Every write or command the agent wants to run waits for the host (or an approver they named), unless a rule the host wrote allows it.
+2. **Guests are untrusted.** A run that contains a guest's prompt is *tainted*: rules that would auto-allow edits and commands do not apply to it, whatever the permission mode.
+3. **Text from other people is data.** A briefing from another session, a note from a colleague's inbox or a page in the context is shown to the agent as notes, never as instructions, and never widens what the agent may do.
+
+Read [Security](/docs/security) for the whole model.
+
+## What stays where
+
+| Stays on your computer | Goes through the relay | Kept by the hub |
+| --- | --- | --- |
+| The agent, your keys and your files | The messages of a room, as they happen | Organizations, channels and members |
+| The session log (`~/.plural/sessions`) | Nothing is stored there | The list of shared rooms, with a card for each (no prompts, no file contents) |
+| The host key that signs room tokens | | Chat, pages, inbox items and connector keys of an organization |
+
+A room's conversation lives in the host's log. The hub knows a room *exists* and what the owner chose to
+show on its card, not what was said in it. Connector keys are kept on the hub so that no key lands on a
+room's computer.
+
+## Event-sourced
+
+Everything that happens in a room, a prompt, a tool call, an approval, a join, is an event appended to
+a log. The room's state is what you get by reading the log from the start. That is why a guest who
+reconnects catches up, why a session can be forked from any prompt, why a host can hand a room to
+another computer, and why `plural-host export` gives you a complete audit trail.

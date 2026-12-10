@@ -1,0 +1,96 @@
+---
+title: Security
+description: What runs where, what can reach what, the approval model, the desktop window and preview frame, and privacy.
+icon: Shield
+---
+
+Plural puts other people, an AI agent and web pages next to your files. This page says what runs where,
+what can reach what, and which checks stand in between. The full table of threats and the code that
+answers each is in the [threat model](/docs/security/threat-model).
+
+## What runs where
+
+| Part | Runs on | Can touch |
+| --- | --- | --- |
+| The agent and its tools | The host's computer, inside `plural-host`, in the session's project folder | What the session's permission mode allows, and what the host approves |
+| `plural-host` processes | The host's computer | The project folder and `~/.plural` (settings, keys, sessions) |
+| The app's page | Your computer, sandboxed | Only the methods the app's main process exposes |
+| Guests | Their own computers | Their prompts reach the host's agent. They never touch the host's files directly |
+| A lent agent | The guest's computer, in the folder the guest picked | That folder only. Only the report goes back to the room |
+| The relay | Plural's server, or yours | Forwards room traffic. Decides nothing, stores nothing |
+| The hub | Plural's servers | Organizations, channels, chat, pages, inbox items, connector keys and the list of shared rooms |
+
+A session someone else hosts runs on their computer. Joining one runs nothing on yours, except a task you take for an agent you lend.
+
+## The approval model
+
+The host decides what the agent may do.
+
+- The **permission mode** sets what the agent does without asking. Only the host changes it.
+- Anything outside it waits for the host: allow once, allow for the session, reject or block. Each request shows the tool and its target, and long ones must be opened in the session before they can be allowed.
+- An approval to open a folder outside the project grants read access only, unless the host chose read and write for that one call.
+- **Rules** list what is allowed and refused without asking, and the host can remove them.
+- **Guests cannot answer approvals.** A guest's prompt can be held for the host's review, and a new guest can be made to knock before joining.
+- A run that contains a guest's prompt is **tainted**: allow rules and auto mode do not apply to it. The same holds for text that came from other people: a briefing, a colleague's inbox item, a pasted conversation or, after a handover, everything the first host wrote.
+- The danger zone lifts the guest taint for edits and commands only, and never the protections around the project.
+
+Read more in [Approvals and permissions](/docs/rooms/approvals).
+
+## What leaves your computer
+
+| It leaves | When | Where |
+| --- | --- | --- |
+| The conversation of a room | While people are in the room | Through the relay, to the people you let in. The relay forwards it and keeps none |
+| Prompts and tool context | When the agent calls its model | To the model provider you chose |
+| A room's card (title, status, branch, changed files, a summary) | When you share a room in a channel | To the hub. A private session and its prompts are not published |
+| Chat, pages, inbox items | When you use an organization | To the hub |
+| Connector calls | When an agent uses a connector | Through the hub, which holds the key |
+| Usage counts | Only if you agree | To PostHog (EU), see below |
+
+Rooms that stay on "this computer only" do not use the relay at all. The host, the apps and the protocol are open source, so what leaves the computer can be checked in the code: everything that uploads sits in one module, with tests that private rooms and other people's approvals are not sent.
+
+<Callout type="warn" title="End-to-end encryption is not there yet">
+  The relay and the hub see content in plain text. Trust them like you would trust any service you route a team's work through. Private rooms are never uploaded to the hub, and a private chat message is private from guests, not from the host.
+</Callout>
+
+## Keys and secrets
+
+- **Model keys** live in `~/.plural/credentials.json` (mode `0600`). The page that sends one never reads it back, and no screen shows a saved key again.
+- **Connector keys** live on the hub and are never given back. Agents use them without seeing them, and no key reaches a room's computer.
+- **Secret redaction.** A path deny-list (`.ssh`, `.aws`, `.gnupg`, `.plural`, `.env`, keys), environment scrubbing for `bash`, and redaction of every text field before it is appended to the log. Text that streams in pieces is held back while its end could still become a secret.
+- **MCP servers'** environment and headers stay in the host's files and are scrubbed from tool output.
+- **Tokens:** a room token is signed by the host, lasts 24 hours, is bound to the room and to the connection, and a revoked participant is removed from the state.
+
+## The desktop window
+
+The desktop app's window runs with context isolation, sandbox and no Node integration. The page reaches the computer only through a small set of handlers, and every handler checks its arguments:
+
+- The window never navigates away from the app. Links open in the system browser, and only `https` ones on a short allow-list.
+- The built page allows scripts from the app itself only, frames from `http` and `https` only, and no plugins.
+- **Git** runs only in a hosted room's folder, with an argument list (never a shell string), with prompts off, a timeout, and every path checked to stay inside the folder with no symbolic links on the way. Nothing pushes, resets hard or cleans, and discarding asks first.
+- The page talks to the engine through the daemon over a local socket that only your own user can open.
+
+## The preview frame
+
+The preview shows a page from the host's dev server, or a site the host (or the agent, with the host's approval) opened. Either may run any script, so it is kept away from the app:
+
+- Only an `http` or `https` address without a user name or password, on another origin than the app's, may load in the frame.
+- Guests load the address the host hands out on the relay. They never connect to the host's computer directly. A site on the internet loads from its own address in every viewer's frame, so it cannot be used to reach the relay's or the host's network.
+- The origin always shows in the address bar, with "Everyone sees this site". An address the agent opened says "Opened by the agent", and the host approves it.
+- The frame is sandboxed (scripts, forms, same origin and popups only): no downloads, no dialogs, no navigation of the app. It gets no permissions, and popups open in the system browser.
+
+## Microphone and permissions
+
+Only the app's own page may use the microphone, for voice input. Every other permission, and every request from the preview frame, is refused. Recordings go to a temporary folder for the speech helper and are deleted after transcription, or to the Whisper endpoint when that is how voice is set up.
+
+## The local daemon
+
+The daemon that the web app talks to listens on loopback only, and refuses a request whose `Host` is not loopback, whose `Origin` is not a Plural web origin, or that carries no valid **ticket**: a one-time, 60-second token signed for your account. Folders are chosen only by a system dialog and referred to by opaque ids, so a page can never start an agent in `/`. The desktop app uses a socket in your own directory (mode `0700`, with `0600` on the file), so only a program of your user connects. Remote control is off until you turn it on, and pairing, sharing a folder and turning it on are confirmed on the computer.
+
+## Privacy
+
+The web app and the desktop app ask first. If you agree, they count a fixed list of actions with PostHog (EU), such as opening the app, sending a message or joining a room, under your account id when you are signed in and a random id of the browser when you are not. **No cookies, no screen recording, and never message text, file names, commands, names, room ids or links.** The list is in the app's source, `app/src/lib/analytics-schema.ts`. Nothing is sent before you agree, when the browser asks not to be tracked, or from a copy served at any other address. The host sends nothing. Download totals come from GitHub releases once a day.
+
+## Reporting a problem
+
+Report vulnerabilities privately through GitHub Security Advisories of the repository, not in a public issue. We aim to respond within 7 days.

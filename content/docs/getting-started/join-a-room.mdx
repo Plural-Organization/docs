@@ -1,0 +1,50 @@
+---
+title: Join a room
+description: Join a room from a shared channel, a room link or the terminal, and what happens when the host lets you in.
+icon: LogIn
+---
+
+Joining a room runs nothing on your computer. You prompt the same agent, see the same work, and the
+host approves what it changes.
+
+## From a channel
+
+When a teammate shares a room in a channel of your organization, it appears in the channel list. Click it. The hub gives your computer a short-lived **room pass**, and the host checks it, so you go in without waiting.
+
+- A **private** room is listed too, with a lock. Press **Ask to join**, optionally with a note. The owner lets you in or says no.
+- A **hidden** room is not listed to you at all.
+
+See [Shared rooms](/docs/workspaces/shared-rooms).
+
+## From a link
+
+<Tabs items={['Desktop app', 'Web app', 'Terminal']}>
+  <Tab value="Desktop app">
+    Press `⌘J` (or **Join with a link**) and paste what the host sent: a `wss://` room link, a `plrl.host` link with `?join=`, or the whole `plural join …` line. A link already on the clipboard is offered when the dialog opens. The dialog reads the link first and shows whether the host lets you straight in or asks first. Pick the name the room will call you, and join.
+  </Tab>
+  <Tab value="Web app">
+    Open the link, or paste it on the start page, and type a name. A browser can join with nothing installed.
+  </Tab>
+  <Tab value="Terminal">
+    ```bash
+    plural join "wss://relay.plrl.host/r_…?join=…" --name alia
+    ```
+  </Tab>
+</Tabs>
+
+## What the host sees
+
+By default the host answers every request. You wait on a screen that says the host has to let you in, and you see nothing of the room until then. The host gets a card with your name and the program you use, and can let you in as a participant, as a viewer, or refuse. A request nobody answers lapses after two minutes.
+
+After you are let in, you come back on your own for 24 hours without asking again. Joined rooms stay in your sidebar until you leave them, and the app remembers the pass the host gave you.
+
+If the host made a **one-time invite** for you, or turned the room link open, you go straight in. See [Letting people in](/docs/rooms/letting-people-in).
+
+## Viewer or participant
+
+- A **participant** chats and prompts the agent. Prompts carry your name, and the agent still asks the host before it changes anything on your behalf.
+- A **viewer** reads. To write, type `/access` (with a note if you like, `/access I can fix the login test`). The host gets a card and answers.
+
+## Limits
+
+A page served over https can only reach a room through a relay with `wss://`. A room that runs on a computer in someone's home reaches you through the relay, so nothing is opened on their network.

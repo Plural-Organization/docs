@@ -1,0 +1,79 @@
+---
+title: Agents and models
+description: "Choose the model behind your agent: Claude Code, Codex, an API key or a local model. Keys stay on your computer."
+icon: Cpu
+---
+
+The agent is the model that answers in a room, and it runs on the **host's** computer. Whoever hosts
+chooses it, with their own login or key. Participants do not see this setting: the agent and its
+credentials belong to the host.
+
+## Choose it
+
+<Tabs items={['Apps', 'Terminal']}>
+  <Tab value="Apps">
+    **Settings → AI provider** picks the provider and model that new sessions use, takes API keys, and tests a provider. **Settings → Agent apps** installs and signs in to command line agents Plural can drive. A session can also switch from the model menu under the message box, and the conversation is kept.
+  </Tab>
+  <Tab value="Terminal">
+    `F2` → **Model** (or `/settings`). Choose a provider, sign in or enter a key, cycle the model list with `← →` (press `e` to type another model ID), run *Test connection*, then *Save and use*. It switches the agent at once and the conversation is kept.
+  </Tab>
+</Tabs>
+
+On the first launch, when no model is set up, the settings open by themselves.
+
+## Providers
+
+| Provider | Sign-in | Notes |
+| --- | --- | --- |
+| **Claude Code** | The installed `claude` CLI and its own login (`claude auth login`) | Plural runs `claude -p` with the selected model. Claude Code's own tools are disabled, so tool requests still go through Plural's approvals |
+| **Codex** | The installed Codex CLI and its login (`codex login`) | The same idea for OpenAI's CLI |
+| **Anthropic** | `ANTHROPIC_API_KEY` | The official SDK |
+| **Claude OAuth** | *Sign in with Claude* in the settings | Plural's own saved login. Defaults to Haiku 4.5, see below |
+| **OpenAI** | `OPENAI_API_KEY` | |
+| **Google Gemini, OpenRouter, Groq, DeepSeek, NVIDIA NIM** | Their own key variables | Through the OpenAI-compatible adapter |
+| **Ollama, LM Studio, any OpenAI-compatible server** | None, or a key | A local model, or a custom endpoint with `PLURAL_BASE_URL` |
+| **Demo agent** | None | A scripted agent so you can try a room: any text lists the workspace, and `$ cmd` asks to run `cmd` through `bash` |
+
+Plugins can add providers too, see [Plugins](/docs/agents/plugins). Plural does not read credentials that Claude Code or pi stored. Claude Code mode launches the installed CLI, which uses its own login.
+
+<Callout type="warn" title="About Claude OAuth">
+  Claude OAuth defaults to Haiku 4.5, because an OAuth account can receive an opaque `429` for other models even when the token works. Use *Test connection* before *Save and use*. Anthropic says third-party OAuth usage may draw from paid usage credits rather than subscription limits and may be restricted. Plural does not identify its own requests as Claude Code or promise subscription billing.
+</Callout>
+
+## Where keys live
+
+A key is kept in `~/.plural/credentials.json`, readable only by you, when *Remember the key* is on. It is sent only to your own host through a local pipe, never over the network, and never in a room. Claude OAuth tokens are in `~/.plural/anthropic-oauth.json`, with owner-only permissions. Keys in the environment keep working. No screen or API ever shows a saved key again: a client learns only that one is set.
+
+## From a script
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-… plural
+
+PLURAL_PROVIDER=claude_code PLURAL_MODEL=claude-sonnet-5-5 plural
+
+PLURAL_PROVIDER=openai PLURAL_MODEL=gpt-5 OPENAI_API_KEY=sk-… plural
+
+# a local model
+PLURAL_MODEL=qwen3:4b PLURAL_BASE_URL=http://127.0.0.1:11434/v1 PLURAL_CONTEXT_WINDOW=4096 plural
+
+# NVIDIA NIM from the preset catalog
+PLURAL_PRESET=nvidia NVIDIA_API_KEY=nvapi-… plural
+```
+
+`plural agent` is the command line over the same setup: `list`, `status`, `key`, `use` and `test`. Without any of these the host runs the demo agent. All variables are in [Configuration](/docs/reference/configuration).
+
+<Callout type="warn" title="Local models truncate silently">
+  A local server cuts a prompt that is longer than its window, and Ollama defaults to 4096 tokens. Start the server with a larger window (`OLLAMA_CONTEXT_LENGTH`) and set `PLURAL_CONTEXT_WINDOW` to the same value, so compaction starts in time.
+</Callout>
+
+## The fast model
+
+Some work does not need the main model: today, the conversation summary and the work of a built-in sub-agent. The **fast model** does it. By default it is `claude-haiku-5-5` with Anthropic, `gpt-5-mini` with OpenAI, `gemini-2.5-flash` with Gemini, and with Claude Code or Codex whichever of `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set. Choose it in the settings (`auto` takes a cheaper model you can already reach, `off` keeps everything on the main model), or with `PLURAL_FAST_MODEL` and `PLURAL_FAST_PROVIDER`. A summary the fast model fails at is retried on the main one.
+
+## Tools the agent has
+
+- **File and shell tools:** `read`, `grep`, `glob`, `ls`, `edit`, `write`, `multi_edit` and `bash`, or [code mode](/docs/agents/code-mode), which is the default.
+- **Web search:** `web_search` runs on the provider's own search engine (Anthropic or OpenAI API key, and Claude OAuth). There is no search with Claude Code, Codex or a custom endpoint. Each search waits for approval like other tools. Turn it off with `PLURAL_WEB_SEARCH=false`.
+- **A browser:** the agent drives a Chrome window through Playwright MCP. Its profile lives in `~/.plural/browser`, so a login there is kept. `PLURAL_BROWSER` attaches to a running Chrome through CDP, or `off` turns it off.
+- **Skills, sub-agents, MCP servers and plugins:** see the pages in this section.
+- Tools beyond the core set are loaded on demand with `tool_search`. `PLURAL_PINNED_TOOLS` names groups the agent always sees.

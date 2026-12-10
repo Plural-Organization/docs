@@ -1,0 +1,86 @@
+---
+title: Approvals and permissions
+description: Permission modes, the rules behind approvals, approvers, folders outside the room, and the danger zone.
+icon: ShieldCheck
+---
+
+The agent asks before it does something its permission mode does not allow. Write and exec actions
+**always** wait for the host, and a run started by a guest is never waved through by a rule.
+
+## Approving a call
+
+The host sees the request above the message box, with the tool and what it touches, and a timer:
+
+| Answer | Terminal key | What it does |
+| --- | --- | --- |
+| Allow once | `y` | This call only |
+| For the room | `a` | Allow, and remember the suggested pattern for the rest of the session |
+| Reject | `n` | This call is refused and the agent is told |
+| Block | `b` | Refuse it now and from now on |
+| Edit | `e` | Change a proposal before approving it |
+
+Guests see that the agent is waiting on the host. An approval that nobody answers expires after two minutes (`PLURAL_APPROVAL_TIMEOUT_S`). After the agent's calls of one kind have been rejected twice in a run (`PLURAL_REJECTION_LIMIT`), it stops asking and works around it, so it cannot badger you with variants of a refused action.
+
+## Permission modes
+
+The host decides how much the agent may do without asking. `shift+tab` cycles the modes in the terminal, the badge under the message box does it in the apps, and everyone sees the current mode.
+
+| Mode | What the agent may do |
+| --- | --- |
+| Ask before changes (default) | Reads freely. Every edit and command waits for the host, unless a rule allows it |
+| Accept edits | Edits files without asking. Commands still ask |
+| Plan mode | Only reads and researches, then replies with a plan. Edits and commands are refused |
+| Auto mode | Edits and runs commands without asking, as long as the run is the host's own |
+| Danger zone | Edits and runs commands without asking, also when a guest started the run |
+
+Deny rules hold in every mode, and a run that contains a participant's prompt still asks before edits and commands, even in auto mode. When a plan is ready the host picks how to start it: `a` in auto mode, `e` accepting edits, `y` asking before changes, or `n` to keep planning. A restarted host always comes back in the default mode.
+
+## Rules
+
+Rules decide what the agent may do without asking. They are events that only the host changes, and an allow rule never overrides a built-in deny or the guest taint. Rules are never read from the workspace the agent can write.
+
+| Command | What it does |
+| --- | --- |
+| `/policy` | Show the permission rules |
+| `/policy allow\|ask\|deny <tool> <pattern>` | Add a rule |
+| `/policy rm <id>` | Remove a rule |
+
+The **Rules** tab in the details panel shows and edits the same rules. A pattern such as `Bash(git log *)` matches what a call acts on. A compound shell command (`ls; rm`) never matches an allow rule, so it asks.
+
+## Approvers
+
+When you step away, a run waits on a card only you can answer. Name a participant to answer for you:
+
+```text
+/approver add alia      # Alia can answer other people's tool calls
+/approver rm alia       # take it back
+/approver               # who can
+```
+
+An approver sees the approval cards of other people's runs and answers `once` or `reject`. They cannot make a rule (`always`, `block`), open a folder outside the room, or approve a call their own prompt started. You can still answer first. In the apps, the same is in the people list. Name only someone you would let sit at your keyboard: they decide what runs on your computer, and your computer has to stay on.
+
+## Folders outside the room
+
+The agent's file tools work inside the folder the session was started in. A path outside it is refused, unless the host opens that folder first.
+
+- When a run that contains a participant's prompt reaches for a folder outside the room, the host gets a red card before anything else: who asks, which folder, whether the agent wants to read or to change files. The host answers **read** (`r`), **read + write** (`w`) or **refuse** (`n`). Enter on the card refuses, so a stray key opens nothing.
+- It is asked every time. Nothing is remembered. A folder opened for reading cannot be written.
+- The host's own prompts open folders without a question, since they are the host's own disk. The deny-list still holds everywhere (`.ssh`, `.aws`, `.gnupg`, `.plural`, `.env`, keys).
+- The filesystem root, the home folder or a folder that holds it is marked on the card as broad.
+
+<Callout type="warn" title="bash is not sandboxed">
+  Shell commands are not covered. `bash` asks the host as before, but a command can reach any path the host's user can. Treat a command you approve as running with your full rights. To keep commands away from the rest of your computer, [run the host in a container](/docs/self-hosting/cloud-host#container).
+</Callout>
+
+## The danger zone
+
+Hosts who tire of answering for every command a guest's prompt starts can turn on the **danger zone**: `/danger on` in the terminal, a switch with a warning in the apps. From then on the edits and commands a guest or a person with write access asks the agent for run on your computer without asking you, and everyone in the room sees a red *Danger zone* mark.
+
+- A command can do anything your account can, so you answer for everything that runs while it is on.
+- It does **not** open what lies outside the project: a folder outside the room, or a file the built-in protections cover, still asks you or is refused. Deny rules still hold, and plan mode still refuses changes.
+- It never lifts the guest taint for a run that a colleague's [inbox](/docs/workspaces/inbox) item joined.
+- It is never one key away: `shift+tab` skips it, and there is no command-line flag for it. It switches off when the room restarts.
+
+## Guest budget
+
+`PLURAL_GUEST_RUN_TOKENS` caps the tokens a run that includes a guest's prompt may spend. The run ends after the turn that reaches it. In `review` mode the host also approves every prompt, see [Letting people in](/docs/rooms/letting-people-in#prompt-modes).

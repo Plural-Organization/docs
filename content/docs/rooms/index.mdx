@@ -1,0 +1,72 @@
+---
+title: Rooms
+description: What a room is, what is on its screen, and how attachments, usage, context and compaction work.
+icon: MessagesSquare
+---
+
+A room is a live session with one agent in one project folder. The agent runs on the host's computer.
+Everyone in the room sees each reply, tool call and diff as it happens, and who is doing what.
+
+<Cards>
+  <Card title="Talking to the agent and the team" href="/docs/rooms/talking" description="Prompts, chat, @plrl, mentions, private messages and commands." />
+  <Card title="Approvals and permissions" href="/docs/rooms/approvals" description="Permission modes, rules, approvers, folders outside the project and the danger zone." />
+  <Card title="Letting people in" href="/docs/rooms/letting-people-in" description="The room link, admission, one-time invites, viewers and prompt modes." />
+  <Card title="Handing over the host" href="/docs/rooms/handover" description="Give the room to a participant on another computer, conversation included." />
+  <Card title="Working together" href="/docs/rooms/working-together" description="Lent agents, briefings between sessions, and sessions asking sessions." />
+  <Card title="Preview and board" href="/docs/rooms/preview-and-board" description="See the site the host runs beside the chat, and sketch together." />
+  <Card title="Sessions and history" href="/docs/rooms/history" description="Resume, fork, import from Claude Code or Codex, export, and usage." />
+</Cards>
+
+## The timeline
+
+Your prompts, the agent's answers as prose, and each tool call as one compact row (`read`, `edit`, `bash`). An edit opens as a diff with line numbers. Long runs fold their older steps behind one toggle so the answer stays in view. Quotes show as cards, and tool runs fold into one line. Everything is attributed: each prompt carries the name of whoever wrote it.
+
+The conversation is a group chat. A new room starts in **mention mode**: what you type goes to everyone, and the agent answers only a message that tags it with `@plrl`. See [Talking](/docs/rooms/talking).
+
+## The header and the details panel
+
+The header shows the title, the folder, who else is here, **Invite**, and toggles for the preview, the board and the details panel (`⌘I`). The more menu holds room and sharing options, the trace, skills, plugins, MCP servers and forking.
+
+| Tab | What it shows |
+| --- | --- |
+| People | Who is here, their role, who lends an agent. The host can change roles, name approvers and hand over the host |
+| Changes | Git changes in the room's folder (desktop app, for rooms it hosts) |
+| Skills | Skills the agent can use, and which it used |
+| Plugins | The room's plugins |
+| MCP | MCP servers, with a store of ready-made connectors and every server in the official MCP registry |
+| Crew | Sub-agents and helpers, and the policy for teammates' agents |
+| Rules | The policy rules that decide what the agent may do without asking |
+| Usage | What the room spent |
+| Trace | A tree of every run's steps and timings, one run or the whole session |
+
+## What waits for you
+
+Whatever needs an answer collects in one place above the message box: approvals, the agent's questions, people asking to join, requests to write, briefings, proposals from guests and plugin questions. The terminal keys are `y`, `n`, `a`, `b`, `e` and `v`. In the apps you answer by clicking, and the title bar counts what waits across all your rooms.
+
+The agent can also stop and **ask a person**. A card shows a short label, the question, up to four answers with a sentence each, and a box to write your own. Pick with the mouse or the keys `1` to `4`, then send, or skip to let the agent go on.
+
+## Attachments
+
+Drop files or screenshots on the room, paste them, or use the paperclip. They travel with the next prompt.
+
+| What | Limit | Notes |
+| --- | --- | --- |
+| Pictures (PNG, JPEG, GIF, WebP) | 3.75 MB | The apps shrink a bigger picture to fit; the terminal scales pasted images to 1568 px. A model without vision does not see them, and the room is told |
+| PDFs | 20 MB | Claude models read them as they are. Any other model is told only that one was attached |
+| Text files | 10 MB | Any UTF-8, UTF-16 or single-byte text. The first 256 KB goes into the prompt, with a note when it is cut. Files that look like secrets (`.env`, keys) are refused |
+
+Other binary files (zip, docx, video) are refused with a note of what is supported. Each file is checked before it is sent.
+
+## Usage and budget
+
+The number under the message box is how many tokens the room has used. Its fill shows how full the agent's context is. Click it to see tokens in and out, how much the prompt cache served, a rough price at API list prices per model and per sub-agent, and a **budget** for the room, kept on this computer. Plural warns above the message box when the estimate passes it. A subscription such as Claude Code's covers the room, so the price is only a guide.
+
+## Context fills up
+
+Everyone sees how full the agent's context is: a bar, the percent and the tokens, green, then yellow, then red as it nears the point where the agent compacts on its own. While the agent summarizes the conversation, a squeezing bar shows it to the whole room. When the context reaches 80% and again at 95%, a notice offers the host a one-click **Compact**, which summarizes older turns and keeps the newest as they are.
+
+`/context` shows what fills the agent's prompt now, and `/compact` summarizes now. Hosts can tune it, see [Configuration](/docs/reference/configuration).
+
+## Voice
+
+Voice input works in the desktop app, see [Desktop app](/docs/apps/desktop#voice).

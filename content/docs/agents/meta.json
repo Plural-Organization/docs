@@ -1,0 +1,5 @@
+{
+  "title": "Agents and models",
+  "icon": "Bot",
+  "pages": ["index", "code-mode", "skills", "sub-agents", "mcp", "plugins"]
+}

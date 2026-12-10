@@ -1,0 +1,64 @@
+---
+title: Sharing a session
+description: "This machine, the same network, the internet through a relay, or a tunnel: how the people you invite reach your host."
+icon: Share2
+---
+
+A room is only useful if the people you invite can reach your host. By default a host connects **out** to
+the Plural relay (`relay.plrl.host`), and so does every guest, so nobody opens a port, and it works from
+a home network. These pages are for when you want something else.
+
+<Callout title="What this covers">
+  Everything here is about how a **room** is reached, which is what the terminal client and the `plural-host` CLI let you choose. Organizations, channels, chat, the inbox and context live on Plural's hosted hub, which you do not run. See [How Plural fits together](/docs/concepts).
+</Callout>
+
+## Three ways, one choice
+
+In the terminal client, `F2` → Session → **Who can join** saves the choice for the next start.
+
+| Way | Who can join | What you need |
+| --- | --- | --- |
+| **This machine** | Only you | Nothing. `plural --local` |
+| **Same network** | People on your Wi-Fi, office network or VPN | Nothing. The invite link carries your network address, and the host listens on every interface |
+| **Over the internet** (default) | Anyone you let in | Nothing: the Plural relay, or the address of your own |
+
+The same choices exist as options for scripts and servers: `--relay <url>` for the internet, and `--bind 0.0.0.0 --public-url ws://<your address>:<port>` for the network. Every option can also be an environment variable (`PLURAL_RELAY_URL`, `PLURAL_BIND_HOST`, `PLURAL_PUBLIC_URL`, `PLURAL_PORT`), and a flag wins over a variable, and over the saved choice.
+
+If the relay restarts or the network drops, nothing needs to be done. The host reconnects on its own within a few seconds and takes its room back. Guests see *connection lost, reconnecting…*, keep their seat and carry on.
+
+## Through a tunnel
+
+A tunnel gives your host a public address without a server of your own. One command starts the tunnel, waits for its address and starts the host with it:
+
+```bash
+plural --tunnel cloudflared
+plural --tunnel ngrok
+```
+
+The first lines of the conversation show an invite whose link carries the tunnel address (`wss://…`), so a guest joins with `plural join` or from the browser. When you quit, the tunnel stops with the host.
+
+| | Needs | The address |
+| --- | --- | --- |
+| `cloudflared` | The [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) program, no account | New at every start, so old links stop working |
+| `ngrok` | The [`ngrok`](https://ngrok.com/download) program and a free account (`ngrok config add-authtoken <token>` once) | Random on a free plan |
+
+Plural does not install these programs. If one is missing, the command says how to get it.
+
+<Callout type="warn" title="Two things to know about tunnels">
+  The tunnel provider terminates TLS, so it can read the traffic. Trust it like you would a relay. And your host port is reachable from the internet while the tunnel is up. Only someone who holds the room link, an invite or a token can even ask to come in, and with the default setting nobody sees anything of the room until you let them in. Still, share the link only with the people you mean, and end it with `/invite revoke` if it leaks.
+</Callout>
+
+## Which way fits
+
+| You want | Run |
+| --- | --- |
+| To try it alone | `plural` |
+| To show a session to someone on your network | `F2` → Session → Same network, then `plural` |
+| To show a session to someone anywhere, now | `plural --tunnel cloudflared` |
+| A link that stays the same for your team | A [relay](/docs/self-hosting/relay) on Railway, Render or your own server, then `plural --relay wss://…` |
+| An agent that keeps running when your laptop is closed | [The host in the cloud](/docs/self-hosting/cloud-host) |
+| A host on a home server or a Mac mini | [Self-hosting on your own machine](/docs/self-hosting/cloud-host#own-machine) |
+
+<Callout title="The relay sees metadata">
+  A relay sees who connects and when, and the size of every message. Use one you run yourself or one you trust.
+</Callout>

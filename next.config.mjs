@@ -20,6 +20,26 @@ const config = {
         destination: '/docs',
         permanent: false,
       },
+      // Pages of the earlier docs, kept alive for old links and search results.
+      ...[
+        ['/docs/usage', '/docs/apps/terminal'],
+        ['/docs/usage/sessions', '/docs/rooms/history'],
+        ['/docs/usage/sharing', '/docs/self-hosting'],
+        ['/docs/usage/permissions', '/docs/rooms/approvals'],
+        ['/docs/teams', '/docs/workspaces'],
+        ['/docs/teams/access', '/docs/rooms/letting-people-in'],
+        ['/docs/teams/presence', '/docs/workspaces'],
+        ['/docs/teams/briefings', '/docs/rooms/working-together'],
+        ['/docs/configuration', '/docs/agents'],
+        ['/docs/configuration/models', '/docs/agents'],
+        ['/docs/plugins', '/docs/agents/plugins'],
+        ['/docs/plugins/hooks', '/docs/agents/plugins/hooks'],
+        ['/docs/mcp', '/docs/agents/mcp'],
+        ['/docs/mcp/context-bridge', '/docs/rooms/history'],
+        ['/docs/skills', '/docs/agents/skills'],
+        ['/docs/sub-agents', '/docs/agents/sub-agents'],
+        ['/docs/reference', '/docs/reference/commands'],
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },
 };

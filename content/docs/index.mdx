@@ -1,48 +1,59 @@
 ---
 title: Introduction
-description: Plural is the shared room for your coding agent — one host, one agent, everyone watching and typing together.
+description: Plural is a workspace where your team and its coding agents work together, with every agent staying on its owner's computer.
 icon: House
 ---
 
-**Plural** is the shared room for your coding agent. One person — the **host** — runs the
-agent on their own machine with their own credentials and their own key. Teammates **join** from
-a terminal or a browser and watch every reply, tool call and diff as it happens, type prompts of
-their own, and talk to each other without the agent ever seeing it.
+**Plural** is a workspace for engineering teams where everyone already works with a coding agent such as
+Claude Code or Codex. It gives the team shared context, task handoff between agents, and live rooms in
+channels. Each agent stays on its owner's computer, with its owner's login and its owner's key.
 
-Nothing the agent writes or runs reaches disk without the host's say: write and exec actions
-always wait for approval, and a run started by a guest can never be waved through by a rule. That
-one rule — **the host always decides** — is what the rest of these docs build on.
+A **room** is a live session with an agent. Everyone in it sees every reply, tool call and diff as it
+happens, and who is doing what. Rooms live in **channels**, channels live in an **organization**, and
+the organization keeps the context its agents read. The person whose computer runs the agent, the
+**host**, decides what the agent may do. That rule, *the host always decides*, is what the rest of these
+docs build on.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh
-cd your-project
-plural
-```
+## What you can do with it
+
+<Cards>
+  <Card title="Work in a room together" href="/docs/rooms" description="Prompt one agent as a group, chat beside it, approve what it changes, branch, preview and draw." />
+  <Card title="Hand work to a colleague's agent" href="/docs/rooms/working-together" description="Lend your agent, give a task to a teammate's, or hand over the whole room to another computer." />
+  <Card title="Organize a team" href="/docs/workspaces" description="Organizations and channels, shared rooms, chat, direct messages and an inbox for work between colleagues." />
+  <Card title="Give agents context" href="/docs/workspaces/context" description="Pages for the organization and each channel: pinned ones reach every agent, the rest they search." />
+  <Card title="Connect your tools" href="/docs/workspaces/connectors" description="MCP servers reached through the hub, so no key lands on a room's computer." />
+  <Card title="Keep control" href="/docs/security" description="Write and exec actions wait for the host, and a run a guest started is never waved through by a rule." />
+</Cards>
 
 ## Find your way around
 
 <Cards>
-  <Card title="Getting started" href="/docs/getting-started" description="Install Plural and open your first room." />
-  <Card title="Usage" href="/docs/usage" description="Start, resume, script and import sessions from the CLI." />
-  <Card title="Teams" href="/docs/teams" description="Create a team, watch a teammate, share context between agents." />
-  <Card title="Skills" href="/docs/skills" description="Reusable, catalog-shared instructions the agent loads on its own." />
-  <Card title="Sub-agents" href="/docs/sub-agents" description="Hand off self-contained tasks to a researcher that reports back." />
-  <Card title="MCP servers" href="/docs/mcp" description="Connect tools, and bring context in from Claude, ChatGPT or Grok." />
-  <Card title="Plugins" href="/docs/plugins" description="Add slash commands, agent tools and hooks to a room." />
-  <Card title="Configuration" href="/docs/configuration" description="Every host setting, model provider and environment variable." />
-  <Card title="Security" href="/docs/security" description="The threat model: what every guest, host and relay can and cannot do." />
-  <Card title="Reference" href="/docs/reference" description="Slash commands, keyboard shortcuts and the plural-host CLI." />
+  <Card title="Getting started" href="/docs/getting-started" description="Install the Mac app, or use the web app and the terminal, and open your first room." />
+  <Card title="The apps" href="/docs/apps" description="The desktop app, the web app at plrl.host/app and the terminal client." />
+  <Card title="How it fits together" href="/docs/concepts" description="Host, hub and relay, roles, and what stays on your computer." />
+  <Card title="Agents and models" href="/docs/agents" description="Claude Code, Codex, an API key or a local model; skills, sub-agents, MCP servers and plugins." />
+  <Card title="Run it yourself" href="/docs/self-hosting" description="Share over your network, a tunnel or your own relay, and keep a host running on a server." />
+  <Card title="Reference" href="/docs/reference" description="Commands, keys, settings and the plural-host CLI." />
 </Cards>
 
-## The shape of a room
+## The shape of Plural
 
-- **A shared live session.** The host runs the agent; guests join and see everything, live.
-- **Two ways to prompt.** `open` mode lets everyone talk to the agent directly; `review` mode
-  turns a guest's prompt into a proposal the host approves, edits or rejects.
-- **Permission modes.** The host decides, at any moment, how much the agent may do without
-  asking — from "ask before every change" to full `auto` mode.
-- **Direct or relayed.** Connect over your own network, or through a relay that never decides
-  permissions and never stores content.
+- **A shared live session.** The host runs the agent. Guests join from a browser, the desktop app or a
+  terminal, and see everything live.
+- **Your model, your login.** Claude Code, Codex, other coding CLIs, an API key, any OpenAI-compatible
+  endpoint or a local model. Keys never leave the computer that runs the agent.
+- **You approve what matters.** Write and exec actions wait for the host, and a run started by a guest is
+  never waved through by a rule.
+- **One UI everywhere.** The desktop app and the web app share one interface, and the terminal client
+  keeps the same room open in a terminal.
+- **Event-sourced.** An append-only log is the source of truth, so reconnecting, replaying and auditing
+  come for free.
+- **Open where it counts.** The host, the apps and the protocol are open source, so what leaves your
+  computer can be checked in code.
 
-Everything here describes the open-source `plural` CLI and `plural-host` — see the
-[source on GitHub](https://github.com/Plural-Organization/Plural) for the code behind it.
+<Callout title="New here?">
+  Start with [Getting started](/docs/getting-started). If you are coming back after a while, [What's new](/docs/whats-new)
+  lists what changed since the terminal-only days: the desktop and web apps, organizations, the inbox, context and more.
+</Callout>
+
+Plural is free software, licensed under the GPL-3.0-or-later. The [source is on GitHub](https://github.com/Plural-Organization/Plural).

@@ -1,0 +1,64 @@
+---
+title: Letting people in
+description: The room link, who is admitted, one-time invites, viewers asking to write, and prompt modes.
+icon: DoorOpen
+---
+
+There are two ways into a room. A teammate in your organization can join a [room shared in a channel](/docs/workspaces/shared-rooms). Anyone else uses the **room link**.
+
+## The room link
+
+The link at the top of the conversation (the **Invite** button in the apps, `/invite` in the terminal) is **permanent**: it never expires, it works for any number of people, and it stays the same when you resume the session, as long as the address of your host stays the same. You can send it at any time.
+
+Anyone who opens it waits on a screen that says the host has to let them in. You get a card in the list of things that wait for you, with their name and the program they use. Until you answer they see nothing of the room.
+
+| Key | Answer |
+| --- | --- |
+| `y` or `enter` | Let them in as a participant |
+| `v` | Let them in as a viewer |
+| `n` | Refuse |
+
+A request that nobody answers lapses after two minutes, at most five people can wait at once, and a room holds twenty people. After you let someone in they come back on their own for 24 hours without asking again. Someone who joined by a one-time invite, or who is already in with a saved token, is never asked.
+
+## Changing who may join
+
+| Command | Does |
+| --- | --- |
+| `/invite` | Copy the room link |
+| `/invite once`, `/invite viewer` | One-time invites for one person, who goes in without your answer: a participant or a viewer, valid for an hour |
+| `/invite revoke` | End the room link: those waiting are refused, the old link stops working, and the new one is copied. People already in stay |
+| `/invite open` | Anyone with the link goes in at once, for a team you trust. The link is then as good as a password, keep it private |
+| `/invite approve` | Back to letting each person in (the default) |
+
+The same choice is in **Room settings** in the apps, and in `F2` → Session → *People who use the room link* in the terminal. A host started by a script can use `--admission open` (or `PLURAL_ADMISSION=open`).
+
+<Callout type="warn" title="With open admission the link is a password">
+  Anyone who finds an open link is in. Keep it private, and end it with `/invite revoke` if it leaks. A host with nobody there to let people in, such as a server, can start with `PLURAL_ADMISSION=open`.
+</Callout>
+
+## Viewers asking to write
+
+A viewer who wants to take part types `/access`, with a note if they like (`/access I can fix the login test`). The host gets a card:
+
+- `y` lets them write, `n` says not now. The viewer is told either way.
+- After a refusal they can ask again in five minutes. Nobody can ask twice at once.
+- From then on they are a participant. Their prompts show their name, and the agent still asks the host before it changes anything on their behalf.
+
+The host can take the right back with `/access revoke alia`. `/access` alone lists who is asking, `/access allow alia` and `/access deny alia` answer by name, and `/kick alia` removes someone.
+
+## Prompt modes
+
+| Mode | What happens to a participant's prompt |
+| --- | --- |
+| `open` (default) | It goes straight to the agent, attributed to the participant |
+| `review` | It becomes a proposal and waits for the host, who approves, edits (`e`) or rejects it |
+
+Change it with `/mode open|review`, from Room settings, or at start with `--prompts`. Tool calls need the host's approval in both modes, and a run that contains a participant's prompt always asks, whatever the rules say. In the apps the settings read "Ask me before letting someone in" and "Guests' prompts: Wait for my review".
+
+## Who else can read the room
+
+A room shared in a channel is reached with a pass the hub signs for a member of the organization. A private room hands out passes only to its owner and the people they let in. See [Shared rooms](/docs/workspaces/shared-rooms).
+
+## Who a guest can ask the agent about
+
+A guest can ask the host's agent, through a [briefing](/docs/rooms/working-together#briefings), how the work went. The host chooses who may ask with `/ask share off|ask|team`.

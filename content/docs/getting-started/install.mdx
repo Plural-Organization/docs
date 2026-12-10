@@ -1,0 +1,89 @@
+---
+title: Install
+description: Install the Mac app, link your computer to the web app, or install the terminal client on macOS, Linux and WSL.
+icon: Download
+---
+
+## Mac app
+
+The app carries its own engine, so it needs nothing else.
+
+<Tabs items={['Installer', 'Download']}>
+  <Tab value="Installer">
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh -s -- --app
+    ```
+
+    It downloads the latest `Plural-Code-<arch>.dmg`, checks its checksum and copies `Plural.app` to `/Applications` (or `~/Applications` when that is not writable). `PLURAL_APP_DIR` names another folder.
+  </Tab>
+  <Tab value="Download">
+    - Apple silicon (M1 and newer): [Plural-Code-arm64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-arm64.dmg)
+    - Intel: [Plural-Code-x64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x64.dmg)
+
+    Open the `.dmg` and drag Plural to Applications. All versions are on the [releases page](https://github.com/Plural-Organization/Plural/releases).
+  </Tab>
+</Tabs>
+
+### Opening it the first time
+
+The app is not notarized by Apple yet. A file saved by `curl` has no quarantine mark, so the installer route does not trigger the warning. If you downloaded the `.dmg` in a browser, macOS stops it the first time with "Apple could not verify Plural":
+
+1. In Applications, right-click (or Control-click) Plural, choose **Open**, then **Open** again.
+2. If there is no Open button (macOS 15 and newer), try to open Plural once, then go to **System Settings, Privacy & Security**, scroll to the message about Plural and click **Open Anyway**.
+
+This is needed once. Only if both fail, remove the quarantine flag as a last resort:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Plural.app
+```
+
+### First run
+
+The app walks through four steps. Each can be done later from Settings except the first.
+
+1. **The Plural engine.** The app drives `plural-host`, which runs sessions and the agent. It ships inside the app.
+2. **Your Plural account.** Sign in to share sessions through the Plural relay and to join an organization. The app shows a code, the browser opens Plural's sign-in, you confirm the code there, and the app hears back on its own.
+3. **The AI.** An agent app you already pay for and are signed in to (Claude Code, Codex), an API key, or a model on this computer. See [Agents and models](/docs/agents).
+4. **A project.** Open a folder and start the first session.
+
+## Web app
+
+Open [plrl.host/app](https://plrl.host/app). You can **join** any room from a browser without installing anything. To **host** a room from the browser, the agent has to run somewhere, so link your computer once:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh
+plural login
+```
+
+`plural login` opens a browser page where you confirm that the code on it is the one in your terminal, and starts the background daemon the web app talks to. See [Web app](/docs/apps/web) for what it does and how to link a computer from the page.
+
+## Terminal
+
+macOS and Linux, arm64 and x64. Windows through WSL.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh
+```
+
+The script downloads two checksummed programs side by side: the `plural` client and the `plural-host` host, a frozen build with Python and the model SDKs inside, so there is no Python, `uv` or dependency resolve at install time. The host is started once before the installer ends, because the first start of a new install is the slow one, so that wait happens in the installer and not in your first command. If it finds another copy of `plural` or `plural-host` on your `PATH`, the installer says which comes first and leaves it alone.
+
+| Variable | What it does |
+| --- | --- |
+| `PLURAL_VERSION` | Install a specific release instead of the latest |
+| `PLURAL_INSTALL_DIR` | Where the programs go, default `~/.local/bin` |
+| `PLURAL_HOST_PACKAGE` | Install the host from a package index instead of the frozen build |
+
+To stay current, `plural update` installs the latest release and `plural update --check` only says whether there is one. See the [CLI reference](/docs/reference/cli).
+
+## Check it works
+
+```bash
+plural --version
+plural doctor
+```
+
+`plural doctor` checks the environment, the workspace and the provider, and lists every copy of `plural` on your `PATH`.
+
+## Uninstall
+
+Remove the app from Applications and the programs with `rm ~/.local/bin/plural ~/.local/bin/plural-host` and `rm -rf ~/.local/share/plural`. Your sessions, keys and settings live in `~/.plural`; deleting that folder removes them for good, including the host key and the saved sign-in.

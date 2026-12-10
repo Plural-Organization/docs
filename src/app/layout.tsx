@@ -41,8 +41,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  colorScheme: 'dark',
-  themeColor: '#08090a',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#08090a' },
+  ],
 };
 
 const inter = Inter({
@@ -69,7 +72,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     >
       <body className="flex flex-col min-h-screen">
         <RootProvider
-          theme={{ defaultTheme: 'dark' }}
+          theme={{ defaultTheme: 'light', enableSystem: false }}
           search={{ options: { api: '/docs/api/search' } }}
         >
           {children}

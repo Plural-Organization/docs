@@ -1,0 +1,102 @@
+---
+title: Terminal client
+description: Run plural in a project folder, resume sessions, script it, and what the terminal screen shows.
+icon: Terminal
+---
+
+`plural` is a full-screen terminal client with a host built in. It is the fastest way to start a room,
+and the one that works on a server over SSH.
+
+```bash
+cd your-project
+plural
+```
+
+`plural` starts a host in the current directory and opens the client. The first lines of the conversation show the room link. Words that are not options become the first prompt: `plural "fix the failing test"`.
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `-r`, `--resume [id\|title]` | Resume a session, see [Sessions and history](/docs/rooms/history) |
+| `-c`, `--continue` | Continue the latest session of this folder |
+| `-n`, `--title <title>` | Name the session |
+| `-p`, `--print` | Answer once and exit, see [Scripting](#scripting) |
+| `--workspace <dir>` | Directory the agent works in, default is the current one |
+| `--prompts open\|review` | Who may prompt directly, see [Prompt modes](/docs/rooms/letting-people-in#prompt-modes) |
+| `--chat mention\|all` | Whether the agent answers only `@plrl` or every message |
+| `--name <name>` | Your display name |
+| `--model <id>`, `--provider <name>`, `--effort <level>` | Model, provider (`anthropic`, `openai`, `gemini`, `ollama`…) and effort for this run only |
+| `--permission-mode default\|acceptEdits\|plan\|auto` | Start in that permission mode |
+| `--allowedTools <tools>`, `--disallowedTools <tools>` | Allow or deny tools for this run, for example `"Bash(git log *)" Read` |
+| `--port <n>`, `--bind <addr>` | Where the host listens in direct mode |
+| `--relay <url>`, `--public-url <url>` | Connect through another relay than the Plural relay and set the address in invite links |
+| `--local` | Stay on this machine: no relay, the invite works only here |
+| `--tunnel cloudflared\|ngrok` | Start a tunnel and put its address in the invite links, see [Sharing a session](/docs/self-hosting) |
+
+An option that does not exist is refused, so a typing mistake does not reach the host by accident. A long dash typed by a chat or a keyboard (`—tunnel`) is read as `--tunnel`.
+
+## Scripting
+
+`plural -p` asks once, prints the answer and exits, without the screen. Text piped in goes before the prompt, or is the prompt.
+
+```bash
+plural -p "what does this repo do?"
+git diff | plural -p "review this change"
+plural -p "list the failing tests" --output-format json
+plural -r <id> -p "and fix the first one" --permission-mode acceptEdits
+```
+
+`--output-format` is `text` (the default, only the final answer), `json` (one object with `result`, `session_id`, `num_turns`, `duration_ms`, `usage`, `denied` and `error`) or `stream-json` (one event per line, the object last). The exit code is 0 when the run stopped normally and 1 when it failed. The `session_id` is a session like any other: `-r` continues it.
+
+Nobody is there to approve an action, so one that needs approval is **refused**: it is named on stderr and listed in `denied`, and the agent goes on without it. Allow what a script may do with `--allowedTools "Bash(npm test)"`, or with `--permission-mode acceptEdits` (file edits) or `auto`. Deny rules always win, and the built-in protections cannot be switched off. The model is the one you saved in the settings. `--provider` and `--model` choose another for this run, and the key comes from `~/.plural/credentials.json` or the usual environment variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`…).
+
+## The screen
+
+The conversation is on the left. The panel on the right shows who is in the room and who is typing, what needs the host, the prompt queue and the state of the agent. `ctrl+b` hides it, and it hides itself on narrow terminals.
+
+The line above the input says who will see what you type: `→ agent` (the whole room sees the prompt), `→ room` for a chat message and `→ @name` for a private message, which the agent does not see. If a message does not reach the host, the text comes back into the input with the reason, and `↑` recalls it.
+
+- **Scrolling.** A line above the input counts what arrived while you scrolled up (`↓ 3 new · ✉ 1`). A click on it or `end` takes you back down.
+- **Folding.** A reply longer than 40 lines is folded; click it or press `ctrl+o` to open. Code blocks and tool output have a `copy` button.
+- **Terminal title.** `⚠ waiting for you`, `● working` or `✓ done`. A run longer than 15 seconds rings the bell when it ends.
+- **Search.** `ctrl+f` searches the conversation for text, commands, file paths, tool output and diffs, newest match first, with every match marked in the margin.
+- **Tool calls.** Each is one line with what it did and a short result: the lines a command printed, its exit code if it failed, or `+added −removed` for an edit. A running command shows its latest line next to the spinner. Click a line, or press `ctrl+o` for all of them, to see the command with its output or a numbered diff.
+
+### Approvals (host)
+
+When something waits for you, an approval card appears above the prompt.
+
+| Key | Action |
+| --- | --- |
+| `y` | Allow once |
+| `a` | Allow and remember the suggested pattern for the session |
+| `n` | Reject |
+| `b` | Block this kind of action for the session |
+| `e` | Edit a proposal before approving it |
+| `tab` | Move between the prompt and what waits for you |
+
+Keys are ignored for a moment after a card appears, and a card never takes the keys of a prompt you are typing.
+
+## Settings
+
+Open them with `F2`, the `⚙ settings` button or `/settings`. On the first launch, when no model is set up, they open by themselves. `tab` switches the tab, `↑ ↓` select, `← →` change, `enter` applies, `esc` closes.
+
+- **Model** (host only): the provider, the sign-in or key, the model, and *Test connection*. See [Agents and models](/docs/agents).
+- **Session:** *Open* or *Host approves*, the typing indicator, and the bell for requests and for mentions.
+- **Appearance:** four themes (Tokyo Night, Daylight, Gruvbox, High contrast), the side panel and copy on select.
+
+Preferences are kept in `tui.json` in the data directory (`~/.plural`).
+
+## Updating
+
+```bash
+plural update           # install the latest release
+plural update --check   # only say whether there is one
+```
+
+When `plural` starts it asks GitHub for the latest release. If there is a newer one, `● update <version>` appears next to the gear and as the first row of the settings (`F2`). Press `enter` on it to install, and the row turns into `✓ installed · restart plural`. Set `PLURAL_NO_UPDATE_CHECK=1` to skip the look-up. A copy that runs from source or from a package manager cannot replace itself and says so.
+
+The background daemon the web page uses keeps running the code it started with. When it is older than the update, `plural update` and `plural login` say so, and `plural stop` followed by `plural login` starts the new one.
+
+See the [CLI reference](/docs/reference/cli), the [slash commands](/docs/reference/commands) and the [keyboard shortcuts](/docs/reference/shortcuts) for everything else.

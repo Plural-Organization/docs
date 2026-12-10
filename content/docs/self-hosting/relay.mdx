@@ -1,0 +1,57 @@
+---
+title: Running a relay
+description: Run your own relay on Railway, Render or a server, with limits, client filtering and optional accounts.
+icon: Network
+---
+
+A **relay** routes frames between a host and the people in its room. It never decides permissions and never stores content. People join with an invite from the terminal (`plural join "wss://…"`) or from a web app. A web page served over https can only reach a relay over `wss://`, which is why a relay sits behind TLS.
+
+```bash
+plural-host relay --bind 0.0.0.0 --port 8787
+plural --relay wss://relay.example.com
+```
+
+The relay takes its port from `PORT` and its address from `PLURAL_RELAY_BIND` when no option is given. In the terminal client, `F2` → Session → **Over the internet** saves the relay address.
+
+## Limits and clean-up
+
+A relay anyone can reach needs limits, so it has them:
+
+- A room is forgotten 15 minutes after its host left and no one is in it. The host can come back within that time and the room is still its own. After it the room id is free.
+- One address can host 5 rooms and bring 30 guests at once, and can open at most 20 connections in a burst and 2 per second after that. A host or a guest over a limit is refused with the close code `4429`.
+- The relay holds at most 50 rooms.
+
+Behind a proxy every client looks like the proxy. Tell the relay how many proxies are in front of it with `PLURAL_RELAY_PROXY_HOPS` (the images set it to 1, which is right for Caddy, Railway and Render) and it takes the client address from the `X-Forwarded-For` header. Use 0 when the relay is reached directly. If the log shows the same `peer=` for different people, raise the number of hops, or raise the limits with `PLURAL_RELAY_MAX_ROOMS`, `PLURAL_RELAY_ROOMS_PER_PEER` and `PLURAL_RELAY_GUESTS_PER_PEER`.
+
+## Only Plural clients
+
+A public relay sees scanners and stray scripts. `plural-host relay --clients-only` (or `PLURAL_RELAY_CLIENTS_ONLY=1`) refuses any request that does not call itself a Plural client, with a 403. Every Plural client says `User-Agent: plural/<version>`. A browser cannot set that header, so list your web app's address with `--web-origin https://web.example.com` (`PLURAL_RELAY_WEB_ORIGINS`, comma separated). `/healthz` stays open for health checks. This is a filter, not authentication.
+
+## Hosts with an account
+
+`plural-host relay --accounts-url https://accounts.example.com` (or `PLURAL_RELAY_ACCOUNTS_URL`) makes the relay read the certificate a host sends when it opens a room, check it against the accounts service's public key, and log one line, `relay.entitlement`, with the outcome: `valid`, `none`, `expired`, `forged`, `malformed`, `other_key` or `unverified`. `/metrics` adds the counts. The relay refuses no one for any of these and never calls the service while a host is opening a room.
+
+`--require-account` (`PLURAL_RELAY_REQUIRE_ACCOUNT=1`, only together with `--accounts-url`) turns the log into a rule. A host that opens a room without a valid certificate is closed with `4402` (no certificate), `4403` (expired, forged, malformed or for another computer) or `4503` (the accounts key has not arrived yet, try again), each with a reason that tells the person to run `plural login`. Guests are never asked for anything. The hosted relay works this way, so on it `plural` stops with `this relay needs you signed in: run plural login` instead of opening a room nobody can reach.
+
+## Remote control
+
+A relay started with `--accounts-url` also joins a person's browser to their own computers at `/computer/{machine}`. It carries sealed messages it cannot read, and `/metrics` counts the computers connected. See [Web app](/docs/apps/web#remote-control).
+
+## Railway
+
+Create a service from the repository and set `RAILWAY_DOCKERFILE_PATH=deploy/relay.Dockerfile`, or point the service's config file at `deploy/railway/relay.json`. Generate a domain for it. Railway terminates TLS, so the relay is at `wss://<name>.up.railway.app`. It listens on the `PORT` Railway gives it and answers `/healthz`.
+
+## Your own server
+
+On a machine with Docker and a domain pointing to it:
+
+```bash
+cd deploy
+RELAY_DOMAIN=relay.example.com docker compose up -d
+```
+
+Caddy gets a certificate from Let's Encrypt and renews it, and the relay is at `wss://relay.example.com`.
+
+## Render
+
+`render.yaml` is a blueprint with the relay as a web service and a host as a worker with a disk.

@@ -1,0 +1,14 @@
+{
+  "title": "Rooms",
+  "icon": "MessagesSquare",
+  "pages": [
+    "index",
+    "talking",
+    "approvals",
+    "letting-people-in",
+    "handover",
+    "working-together",
+    "preview-and-board",
+    "history"
+  ]
+}

@@ -1,0 +1,71 @@
+---
+title: Workspaces
+description: "Organizations, channels and shared rooms: how a team works together with its agents in Plural."
+icon: Building
+---
+
+A workspace is how a team uses Plural together. Where a room is one conversation with one agent, an
+**organization** is the team around many rooms: its people, its channels, its chat, the context its
+agents read and the tools they reach.
+
+```text
+Organization ── pages, connectors and skills for the whole company
+  ├─ Channel (backend, frontend, business …)
+  │    ├─ chat and topics
+  │    ├─ pages, connectors and skills of the channel
+  │    └─ Rooms shared in it: open, private or hidden
+  ├─ Direct messages: one to one, or a small group
+  └─ People: members, with their own connectors and their own rooms
+```
+
+<Cards>
+  <Card title="Organizations and members" href="/docs/workspaces/organizations" description="Create or join one, invite people, roles, who may share sessions, the organization's settings." />
+  <Card title="Channels" href="/docs/workspaces/channels" description="A channel for each area of work, with its own chat, pages and rooms." />
+  <Card title="Shared rooms" href="/docs/workspaces/shared-rooms" description="Share a room in a channel. Members join in one click. Make it private or hidden." />
+  <Card title="Chat" href="/docs/workspaces/chat" description="Channel chat with topics, replies, reactions, files, pictures and voice messages." />
+  <Card title="Direct messages" href="/docs/workspaces/direct-messages" description="One-to-one and small group chats that admins cannot read." />
+  <Card title="Inbox" href="/docs/workspaces/inbox" description="Send a question, a task or a review to a colleague, wherever they are." />
+  <Card title="Context" href="/docs/workspaces/context" description="Pages for the organization and each channel that agents read and search." />
+  <Card title="Connectors" href="/docs/workspaces/connectors" description="MCP servers reached through the hub, with no key on anyone's computer." />
+  <Card title="Team skills" href="/docs/workspaces/team-skills" description="Skills every room of an organization or channel follows." />
+  <Card title="Plural in the chat" href="/docs/workspaces/plural-in-chat" description="Mention @Plural in a channel and it answers from the chat and the pages." />
+</Cards>
+
+## What stays on your computer
+
+An organization does not move your agents to a server. Each agent still runs on its owner's computer with
+its owner's login, and the host still decides what it may do. The **hub** keeps the shared things:
+members, channels, chat, pages, connector keys, inbox items and the list of shared rooms with a card for
+each. The room's conversation stays on the host's computer. See [How Plural fits together](/docs/concepts).
+
+## Get the team going
+
+A new organization starts with a `#general` channel and a short list of first steps in the sidebar ("Get the team going"): invite people, share a session, write a page for the team and try `@Plural`. Hide the list when you are done.
+
+<Steps>
+  <Step>
+    ### Create the organization
+    Press **New organization**. Name it, and optionally describe it and add a logo.
+  </Step>
+  <Step>
+    ### Invite people
+    **Invite people** makes a code. Send it to a colleague, who adds it with the **+** on the left of the app. See [Organizations](/docs/workspaces/organizations).
+  </Step>
+  <Step>
+    ### Make channels
+    One per domain of work: backend, frontend, business. See [Channels](/docs/workspaces/channels).
+  </Step>
+  <Step>
+    ### Share a room
+    Start a session and share it in a channel. Colleagues join from the channel. See [Shared rooms](/docs/workspaces/shared-rooms).
+  </Step>
+  <Step>
+    ### Write the context
+    Pin the few pages every agent must know: what the company makes, the team's words, the rules of the channel. See [Context](/docs/workspaces/context).
+  </Step>
+</Steps>
+
+<Callout title="Availability">
+  Organizations run on Plural's hosted hub. Team skills are in the app, but the hub does not serve them yet.
+  A relay you run yourself carries rooms only, see [Running it yourself](/docs/self-hosting).
+</Callout>

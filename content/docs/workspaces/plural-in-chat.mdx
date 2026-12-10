@@ -1,0 +1,43 @@
+---
+title: Plural in the chat
+description: Mention @Plural in a channel, a topic or a direct chat and get an answer there, from the chat, the pages and the connectors.
+icon: Bot
+---
+
+**Mention `@Plural`** in a channel, a topic or a direct chat, and it answers there, as a reply to your
+message. It answers from the chat, the team's pages and the channel's connectors.
+
+## Set it up
+
+Plural in the chat runs on the hub, with **the organization's own model key**. Owners and admins set it up once, in **Plural in the chat** in the organization's settings:
+
+- The provider and the model.
+- **The organization's API key.** It is written, never read back: "It stays on the hub and is never shown again. Every answer is paid from it." Without a key, Plural says how to set it up.
+- **Answers when mentioned:** the organization can turn Plural off, and then it stays quiet.
+
+## What it reads
+
+- The topic's messages and the channel's last 50.
+- The **pinned** pages of the organization and the channel, and it **searches** and opens the rest of the context.
+- It calls the channel's **shared connectors** on behalf of the person who asked. Personal connectors are not used: they need their owner's yes in a room.
+
+## What it answers
+
+Each answer carries its **grounds**: the messages and pages it cites, shown as links, and the connector calls it made. A connector call from the chat is logged with no room. In a direct chat it answers only there. Nothing of the chat leaves it.
+
+## Asking people and sessions
+
+Plural can also go and ask:
+
+- **`search_chat`** finds older messages of the channel.
+- **`list_rooms`** lists the channel's sessions the asker may see.
+- **`ask_user(person, question)`** posts the question in the thread, mentioning the person. Their reply to that message brings Plural back to answer.
+- **`ask_session(room, question)`** puts the question to a room of the channel. The room's host takes it, and its **owner lets it in**, unless the room is open and its owner lets the team ask. A room the asker may not enter is not asked: Plural is told to ask its owner instead. The agent's last message goes back and Plural answers in the thread.
+
+The question runs in the room as a **guest's prompt** from the person who asked Plural, with the viewer role, never with the host's trust. What it writes or runs waits for the owner as any guest's would, folders outside the workspace are asked for, the guest budget applies, and connectors answer as that person. In the danger zone the owner always lets it in by hand.
+
+Plural waits ten minutes for a session or a person. Then the question expires, the host takes down the owner's card for it, and Plural answers with what it has, saying who did not answer.
+
+<Callout title="First try">
+  A new organization's start list ends with "Mention @Plural in a channel to try it".
+</Callout>

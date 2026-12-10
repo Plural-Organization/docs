@@ -1,0 +1,47 @@
+---
+title: Connectors
+description: Give a team's agents the services the team works in, through the hub, with no key on anyone's computer.
+icon: Plug
+---
+
+A **connector** gives a team's agents a service the team works in: GitHub, Jira, Linear, Slack or any
+MCP server. A room runs on its owner's computer, and anyone in the channel may come into it. A key put
+on that computer would be readable by its owner and by whatever runs there. So connector keys live on
+the **hub**, and the agent's calls go through it. **No key reaches a room's computer.**
+
+## Add one
+
+Owners and admins add the organization's connectors. A connector is an **MCP server address**, with an optional key. The key is kept on the hub and never given back, and agents use it without seeing it.
+
+- **Any MCP server** by its address.
+- Services that sign in through the browser (Linear, Notion, Jira) come once the hub can hold that sign-in.
+
+The address has to be public: the hub refuses localhost, private, link-local and internal names, so a connector cannot be used to reach the hub's own network.
+
+## Turn it on for a channel
+
+An organization's connectors are not on everywhere. A **channel's** creator or an admin turns on which of them its sessions get. The sessions in that channel then get the tools of what is on, and their agents call them through the hub, with no keys on anyone's computer.
+
+## Personal connectors
+
+You can also connect **your own accounts** (your own Slack, your own GitHub). A personal connector is used **only for your own requests**:
+
+1. The first time a request of yours needs it in a room, the hub asks you ("Connect my account"). A no stands for that room.
+2. After you allow it, the agent uses it on your behalf for what you asked it. Everyone in the room sees what it returns.
+3. If you leave the organization, your personal connectors go with you.
+
+<Callout type="warn" title="Allowing a personal connector in a room trusts the room's owner">
+  Once you allow your personal connector in a room, that room's owner could call it as you. The yes is trust in the room's owner, and the card asking for it says so.
+</Callout>
+
+## What the agent sees
+
+The agent sees a connector's tools as `connector__tool`. Each call is an exec, like any MCP tool: it waits for the host's approval, keeps the guest taint and is refused in plan mode.
+
+## The log
+
+Every call is logged: the connector, the tool, the channel, the room, who, on whose behalf, and whether it worked. Owners and admins read the log. What went in and what came out is not kept.
+
+## Connectors and local MCP servers
+
+A connector through the hub is for the **team**. You can still connect MCP servers on your own computer for your own use, see [MCP servers](/docs/agents/mcp). They never reach the room's other members.
