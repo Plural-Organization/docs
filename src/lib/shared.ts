@@ -13,6 +13,14 @@ export const gitConfig = {
   branch: 'main',
 };
 
+// The pages themselves are kept in a repository of their own, so "Open in
+// GitHub" on a page must not point into the product repository above.
+export const docsGitConfig = {
+  user: 'Plural-Organization',
+  repo: 'docs',
+  branch: 'main',
+};
+
 const getContentUrl = createGetUrl(docsContentRoute);
 
 export function getPageMarkdownUrl(page: { slugs: string[]; locale?: string }) {
