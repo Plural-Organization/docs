@@ -12,6 +12,12 @@ const { rewrite: rewriteSuffix } = rewritePath(
 );
 
 export default function proxy(request: NextRequest) {
+  // The content route sits under /docs and its URLs end in .md, so both
+  // rewrites below would match it and point it at a page that does not exist.
+  if (request.nextUrl.pathname.startsWith(`${docsContentRoute}/`)) {
+    return NextResponse.next();
+  }
+
   const result = rewriteSuffix(request.nextUrl.pathname);
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
