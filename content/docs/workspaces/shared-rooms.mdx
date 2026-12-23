@@ -11,7 +11,7 @@ A **shared room** is a room that a channel can see. Members open it in one click
 <Steps>
   <Step>
     ### Choose the channel
-    In a channel press **Share a session here**, or open a running session's menu and choose **Share this session**. You need to be allowed to share sessions in the organization (see [Members](/docs/workspaces/organizations#who-can-share-sessions)).
+    In a channel press **Share a session here**, or open a running session's menu and choose **Share this session**. You need to be a member of the organization, not a guest (see [Members and guests](/docs/workspaces/organizations#who-can-share-sessions)).
   </Step>
   <Step>
     ### Pick what to share
@@ -33,6 +33,8 @@ The room appears in the channel list with its owner and status. Click it:
 2. You show the pass to the room's host, with a signature made by your own key for that room.
 3. The host checks it. It admits you if the pass is genuine, for that room, and the hub still lists you as allowed, and it re-checks regularly, so a removed member is put out at the host's next check.
 
+You come in as a **viewer**. To write or prompt the agent, ask with `/access`, and the host says yes.
+
 The relay carries the traffic and decides nothing. If the host is offline the room is listed as offline, and you cannot enter until it is back. The room's history is on the host's computer.
 
 ## Visibility [#visibility]
@@ -47,7 +49,7 @@ A shared room has a visibility, which only its owner changes:
 
 ### Asking to join a private room
 
-Press **Ask to join**, with a note if it helps ("Why you want in, if it helps"). The owner gets a card in their inbox, and the room shows how many are asking. They **let you in** or say no. The owner can also let people in without being asked, and remove them later. Admins have no say over who enters someone else's private room, though they can still remove the room from the channel.
+Press **Ask to join**, with a note if it helps ("Why you want in, if it helps"). The owner is told, and the room shows how many are asking. They **let you in** or say no. The owner can also let people in without being asked, and remove them later. Admins have no say over who enters someone else's private room, though they can still remove the room from the channel.
 
 Nobody can ask into a **hidden** room: the owner adds people.
 

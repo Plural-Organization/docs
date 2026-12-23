@@ -39,6 +39,7 @@ const config = {
         ['/docs/skills', '/docs/agents/skills'],
         ['/docs/sub-agents', '/docs/agents/sub-agents'],
         ['/docs/reference', '/docs/reference/commands'],
+        ['/docs/self-hosting/relay', '/docs/self-hosting'],
       ].map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },

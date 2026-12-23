@@ -8,7 +8,7 @@ A shared session puts several people and one real agent next to the host's files
 threats the design answers, and how. The code references and the decisions behind each are in the
 [repository](https://github.com/Plural-Organization/Plural/blob/main/docs/threat-model.md) and its ADRs.
 
-**Out of scope for now:** end-to-end encryption (the relay and the hub see content) and a built-in sandbox for `bash` (use a [container](/docs/self-hosting/cloud-host#container)).
+**Out of scope for now:** encryption that the hub cannot read, and a built-in sandbox for `bash` on Linux and Windows (use a [container](/docs/self-hosting/cloud-host#container); on a Mac there are [sandboxed commands](/docs/rooms/approvals#sandboxed-commands)).
 
 ## Guests and the agent
 
@@ -38,7 +38,7 @@ threats the design answers, and how. The code references and the decisions behin
 | A page of context instructs the agent | Context is data tagged with its source and never widens what the agent may do |
 | A chat service, or someone with the import link, pushes text into the agent's context | The address carries a secret kept in the host's state. What arrives waits for the host's answer on a card and goes to the agent's notes as background with secrets removed, never as instructions |
 | A third-party skill steers the agent | Only the host installs skills, by command or by approving the agent's install like an edit, which plan mode refuses. Archives are size-capped, links are skipped and paths may not leave the skill folder |
-| An MCP server acts with the host's credentials | Only the host adds or enables servers. Every MCP call is an exec that asks the host and is refused in plan mode. Tool hints like `readOnlyHint` are not trusted |
+| An MCP server acts with the host's credentials | Only the host adds or enables servers, and one that a project's `.mcp.json` brings stays off until then. Every MCP call is an exec that asks the host and is refused in plan mode. Tool hints like `readOnlyHint` are not trusted |
 
 ## Secrets and tokens
 
@@ -46,7 +46,6 @@ threats the design answers, and how. The code references and the decisions behin
 | --- | --- |
 | Secret leakage | A path deny-list, environment scrubbing for `bash`, and redaction of every text field before append. Streamed text is held back while its end could still become a secret |
 | An API key typed in a client reaches the wrong party | Keys go only through the local pipe between a client and the host it started, never over the protocol or a relay |
-| A Claude OAuth token is exposed to a participant | OAuth tokens stay in the host's owner-only file and are never sent over the room protocol or a relay |
 | Token theft | 24-hour lifetime, room binding, a token bound to a connection, and revoked participants removed from state |
 | A host link left on disk | The running-room file and the bridge store are created owner-only, next to the host key |
 | A leaked room link lets a stranger in | The link only lets a person ask. By default the host answers each request, the person sees nothing until then, at most five wait for two minutes each, and `/invite revoke` replaces the code. With open admission the link is a bearer secret |
@@ -56,6 +55,8 @@ threats the design answers, and how. The code references and the decisions behin
 | Threat | Mitigation |
 | --- | --- |
 | A compromised relay | The host signs tokens and checks permissions. The relay only routes |
+| The relay, or whoever runs it, reads a room | Clients that know the host's key seal everything for it, and the key comes with the link or the room's card. The relay still sees who connects and when, sizes and previews, and the whole room while one person in it is not on the sealed channel |
+| Another key opens a room while its host is away | A host proves its key to open a room, and a signed-in host's room stays with its key and account while it is away |
 | Anonymous hosts use the hosted relay | A relay run with `--require-account` closes a host whose certificate is missing or does not hold. Certificates are judged offline against the accounts key, and guests are never asked |
 | A host passes as signed in with a certificate for another computer | A certificate names the host key it was issued for, so one for another key counts as `other_key`, not `valid` |
 | Two hosts serve one session | A host locks its session, and a second one is refused |
@@ -70,8 +71,8 @@ threats the design answers, and how. The code references and the decisions behin
 | A program or page reaches the daemon without a ticket through the desktop's socket | The socket is in the user's own directory with mode `0700` (checked) and `0600`. A request counts as local by the listener it arrived on, never by a header |
 | The relay reads or forges remote control | The device pins the computer's key from the pairing link, both sides sign the handshake, and every message is sealed and numbered |
 | Another account reaches a computer | The relay joins a browser and a computer only within one account, by a certificate with a signed challenge and a single-use ticket |
-| A paired device reaches beyond what was shared | A fixed list of operations, with unknown arguments refused, projects instead of paths, and no relay or server address from the device. In a room it opens it is the host, so share only with devices you hold |
-| A revoked device keeps its way in | Every request reads the paired list again, its connections close and the daemon's rooms it was given stop |
+| A paired device reaches beyond what was shared | A fixed list of operations, with unknown arguments refused, projects instead of paths, and no relay or server address from the device. It is the host of the rooms on the computer, though it can never turn on the danger zone, so pair only devices you hold |
+| A revoked device keeps its way in | Every request reads the paired list again, its connections close, and every room shuts it out within a second. The rooms keep running |
 | A ticket meant for the daemon joins a computer through the relay, or the other way round | A ticket names its receiver: the daemon accepts only `daemon`, the relay only `remote`, each once and for a minute |
 
 ## Handover and approvers
@@ -95,7 +96,7 @@ The danger zone is a host-only mode, turned on by name after a warning, never by
 
 | Threat | Mitigation |
 | --- | --- |
-| A private message is read by another guest | The host delivers a private chat message only to its author and addressee: live events, history, replay and the snapshot are filtered per connection. The host, its log and the relay can still read it |
+| A private message is read by another guest | The host delivers a private chat message only to its author and addressee: live events, history, replay and the snapshot are filtered per connection. The host and its log can still read it, and so can the relay while the room is not end-to-end encrypted |
 | Someone in a linked Telegram or Discord chat answers an approval or links a chat | Only owners paired with a one-time code from a private chat can press approval buttons, link, unlink or stop. Others write as guests, so their prompts are guest turns |
 | A chat service's token is read back through a screen or the daemon | The bridge configuration is written owner-only, and a secret is never returned |
 

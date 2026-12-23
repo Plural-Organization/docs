@@ -11,9 +11,9 @@ to follow, and tells you what leaves your computer and what never does.
 
 | Part | Where it runs | What it does |
 | --- | --- | --- |
-| **Host** (`plural-host`) | Your computer | Runs the agent, keeps the session log, decides what the agent may do and what leaves the machine. Open source. |
-| **Apps** | Your computer or your browser | The desktop app, the web app at `plrl.host/app` and the terminal client. One interface for the first two. Open source. |
-| **Relay** | Plural's servers, or your own | Carries live room traffic between the host and the people in a room. It decides nothing and stores nothing. |
+| **Host** (`plural`) | Your computer | Runs the agent, keeps the session log, decides what the agent may do and what leaves the machine. Open source. |
+| **Apps** | Your computer or your browser | The desktop app and the web app at `plrl.host/app`. One interface for both. Open source. |
+| **Relay** | Plural's servers | Carries live room traffic between the host and the people in a room. It decides nothing and stores nothing. |
 | **Hub** | Plural's servers | Organizations, channels, the list of shared rooms, chat, context pages, each person's inbox and connectors. Closed source. |
 | **Accounts** | Plural's servers | Who you are, and which computers are yours. Part of the same backend as the hub. |
 
@@ -22,8 +22,8 @@ room is a window onto it.
 
 <Callout title="Why a relay?">
   A host usually sits behind a home or office network. Instead of opening a port, it connects *out* to the
-  relay, and so does every guest. The relay only passes frames between them. You can run your own, see
-  [Running a relay](/docs/self-hosting/relay).
+  relay, and so does every guest. The relay only passes frames between them, sealed so that it
+  [cannot read them](/docs/security#end-to-end-encryption).
 </Callout>
 
 ## Organizations, channels and rooms
@@ -38,7 +38,7 @@ Organization ── pages, connectors and skills for the whole company
   └─ People
 ```
 
-- **Organization.** The people of one company or team, who are accounts. A member sees every channel and every shared room at once. Roles are *owner*, *admin* and *member*.
+- **Organization.** The people of one company or team, who are accounts. A member sees every channel and every shared room at once. Roles are *owner*, *admin*, *member* and *guest*.
 - **Channel.** A domain of work. It holds chat, shared context, the connectors and skills that are turned on for it, and a list of rooms. A channel is not a repository.
 - **Room.** A live session with one agent, in one project folder, on one computer. A room can be your own, or *shared* in a channel. A shared room is open to the channel, private (listed, entered by the owner's yes) or hidden.
 - **Your own rooms.** A room you start outside any channel is yours and stays on your computer until you share it.
@@ -62,7 +62,7 @@ Three ideas carry the security model:
 
 1. **The host decides.** Every write or command the agent wants to run waits for the host (or an approver they named), unless a rule the host wrote allows it.
 2. **Guests are untrusted.** A run that contains a guest's prompt is *tainted*: rules that would auto-allow edits and commands do not apply to it, whatever the permission mode.
-3. **Text from other people is data.** A briefing from another session, a note from a colleague's inbox or a page in the context is shown to the agent as notes, never as instructions, and never widens what the agent may do.
+3. **Text from other people is data.** An answer from another session, a note from a colleague's inbox or a page in the context is shown to the agent as notes, never as instructions, and never widens what the agent may do.
 
 Read [Security](/docs/security) for the whole model.
 
@@ -83,4 +83,4 @@ room's computer.
 Everything that happens in a room, a prompt, a tool call, an approval, a join, is an event appended to
 a log. The room's state is what you get by reading the log from the start. That is why a guest who
 reconnects catches up, why a session can be forked from any prompt, why a host can hand a room to
-another computer, and why `plural-host export` gives you a complete audit trail.
+another computer, and why `plural export` gives you a complete audit trail.

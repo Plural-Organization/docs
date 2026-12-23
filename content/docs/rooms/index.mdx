@@ -12,7 +12,7 @@ Everyone in the room sees each reply, tool call and diff as it happens, and who 
   <Card title="Approvals and permissions" href="/docs/rooms/approvals" description="Permission modes, rules, approvers, folders outside the project and the danger zone." />
   <Card title="Letting people in" href="/docs/rooms/letting-people-in" description="The room link, admission, one-time invites, viewers and prompt modes." />
   <Card title="Handing over the host" href="/docs/rooms/handover" description="Give the room to a participant on another computer, conversation included." />
-  <Card title="Working together" href="/docs/rooms/working-together" description="Lent agents, briefings between sessions, and sessions asking sessions." />
+  <Card title="Working together" href="/docs/rooms/working-together" description="Lent agents, work for a colleague's inbox, and sessions asking sessions." />
   <Card title="Preview and board" href="/docs/rooms/preview-and-board" description="See the site the host runs beside the chat, and sketch together." />
   <Card title="Sessions and history" href="/docs/rooms/history" description="Resume, fork, import from Claude Code or Codex, export, and usage." />
 </Cards>
@@ -21,27 +21,27 @@ Everyone in the room sees each reply, tool call and diff as it happens, and who 
 
 Your prompts, the agent's answers as prose, and each tool call as one compact row (`read`, `edit`, `bash`). An edit opens as a diff with line numbers. Long runs fold their older steps behind one toggle so the answer stays in view. Quotes show as cards, and tool runs fold into one line. Everything is attributed: each prompt carries the name of whoever wrote it.
 
-The conversation is a group chat. A new room starts in **mention mode**: what you type goes to everyone, and the agent answers only a message that tags it with `@plrl`. See [Talking](/docs/rooms/talking).
+The conversation is a group chat. In a new room the agent answers every message, and the host can switch it to **mention mode**, where it answers only a message that tags it with `@plrl`. See [Talking](/docs/rooms/talking).
 
 ## The header and the details panel
 
-The header shows the title, the folder, who else is here, **Invite**, and toggles for the preview, the board and the details panel (`⌘I`). The more menu holds room and sharing options, the trace, skills, plugins, MCP servers and forking.
+The header shows the title, the folder, who else is here, **Copy link** with more ways to invite beside it, and toggles for the preview, the board and the details panel (`⌘I`). The more menu holds room and sharing options, the trace, skills, plugins, MCP servers and forking.
 
 | Tab | What it shows |
 | --- | --- |
-| People | Who is here, their role, who lends an agent. The host can change roles, name approvers and hand over the host |
+| Room | Who is here, their role, who lends an agent. The host can change roles, name approvers, hand over the host and change the room's settings |
 | Changes | Git changes in the room's folder (desktop app, for rooms it hosts) |
 | Skills | Skills the agent can use, and which it used |
 | Plugins | The room's plugins |
 | MCP | MCP servers, with a store of ready-made connectors and every server in the official MCP registry |
-| Crew | Sub-agents and helpers, and the policy for teammates' agents |
+| Crew | Sub-agents, helpers and commands that run in the background, each with a stop button, and the policy for teammates' agents |
 | Rules | The policy rules that decide what the agent may do without asking |
 | Usage | What the room spent |
 | Trace | A tree of every run's steps and timings, one run or the whole session |
 
 ## What waits for you
 
-Whatever needs an answer collects in one place above the message box: approvals, the agent's questions, people asking to join, requests to write, briefings, proposals from guests and plugin questions. The terminal keys are `y`, `n`, `a`, `b`, `e` and `v`. In the apps you answer by clicking, and the title bar counts what waits across all your rooms.
+Whatever needs an answer collects in one place above the message box: approvals, the agent's questions, people asking to join, requests to write, asks from other sessions, proposals from guests and plugin questions. Answer by clicking, or with the [keys](/docs/reference/shortcuts#what-waits-for-you) `y`, `n`, `a`, `b`, `e` and `v`. The bell in the title bar counts what waits across all your rooms.
 
 The agent can also stop and **ask a person**. A card shows a short label, the question, up to four answers with a sentence each, and a box to write your own. Pick with the mouse or the keys `1` to `4`, then send, or skip to let the agent go on.
 
@@ -51,11 +51,19 @@ Drop files or screenshots on the room, paste them, or use the paperclip. They tr
 
 | What | Limit | Notes |
 | --- | --- | --- |
-| Pictures (PNG, JPEG, GIF, WebP) | 3.75 MB | The apps shrink a bigger picture to fit; the terminal scales pasted images to 1568 px. A model without vision does not see them, and the room is told |
+| Pictures (PNG, JPEG, GIF, WebP) | 3.75 MB | The apps shrink a bigger picture to fit. A model without vision does not see them, and the room is told |
 | PDFs | 20 MB | Claude models read them as they are. Any other model is told only that one was attached |
 | Text files | 10 MB | Any UTF-8, UTF-16 or single-byte text. The first 256 KB goes into the prompt, with a note when it is cut. Files that look like secrets (`.env`, keys) are refused |
 
 Other binary files (zip, docx, video) are refused with a note of what is supported. Each file is checked before it is sent.
+
+The agent can also open pictures, PDFs (up to 10 MB) and Jupyter notebooks from the project itself: ask it to look at `design/login.png`.
+
+## Steps and background commands
+
+For longer work the agent keeps a list of its steps. The one it is at stands above the message box with how many are done, and a click opens the whole list. Everyone in the room sees it.
+
+The agent can also leave a server, a build or a test run going and carry on. When a command ends, the agent is told and goes on by itself, at most ten times in a row without a word from you. After you stop the agent, nothing it left running starts it again.
 
 ## Usage and budget
 

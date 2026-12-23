@@ -10,12 +10,13 @@ choose.
 
 ## Send something
 
-In a room's message box type `/ask`, `/task`, `/review` or `/tell`, then `@name` and the text:
+In a room's message box type `/ask`, `/task`, `/review`, `/handoff` or `/tell`, then `@name` and the text:
 
 ```text
 /ask @alia look at how your account handler works
 /task @bob add the missing tests for the parser
 /review @carol check the diff on branch fix/login
+/handoff @erik the payments refactor
 /tell @dana the staging deploy is done
 ```
 
@@ -25,6 +26,7 @@ In a room's message box type `/ask`, `/task`, `/review` or `/tell`, then `@name`
 | `/ask` | **Ask**: a question | An answer |
 | `/task` | **Task**: do some work | The outcome |
 | `/review` | **Review**: check a branch, a diff or a room | A verdict |
+| `/handoff` | **Handoff**: hand your work over to me | What is done, what is left and the branch |
 
 The name resolves among members of the organization of the current channel, and an ambiguous name asks you to choose. You cannot send to yourself, and the person has to be in the same organization. Limits keep an inbox from being flooded: 60 items a day from one sender to one person, 20 open from one sender to one person, and 300 open for a person.
 
@@ -34,7 +36,7 @@ Your agent can write to a colleague too, with its `ask_colleague` tool. It alway
 
 ## Receive it
 
-A new card is heard (a sound or an alert), and the title bar counts what waits. Open the inbox: *"What colleagues sent you. Their work runs only when you start it, and every change still asks you."* A card shows who sent it, what it asks, and what they attached.
+A new card is heard (a sound or an alert), and the bell in the title bar counts what waits. Open the inbox from it: *"What colleagues sent you. Their work runs only when you start it, and every change still asks you."* A card shows who sent it, what it asks, and what they attached.
 
 | Action | What happens |
 | --- | --- |
@@ -42,13 +44,16 @@ A new card is heard (a sound or an alert), and the title bar counts what waits. 
 | **In a new session** | A new session on this computer, in a folder you pick, that starts the item |
 | **Check and answer** | Your own agent studies the question **read-only**, in a session that is not running, and drafts a reply. You edit it and send it. Nothing is sent until you do |
 | **Answer** | You write the reply yourself |
-| **Snooze** | Back later: in an hour, tomorrow morning or next Monday |
+| **Write the handoff** | For a handoff: pick the session with the work. Your agent only reads it, then writes what is done and left. You edit it and send it |
+| **Later** | Back in 3 hours or tomorrow morning |
 | **Decline** | Refuse, with a reason |
 | **Pass on** | Send a copy to a third member, who sees the original sender |
 
 A message asks nothing: **Done** puts it away and tells the sender nothing.
 
-The result goes back to the sender as a message that quotes the item. It carries your text, never the log of your room.
+The result goes back to the sender as a message that quotes the item. It carries your text, never the log of your room. The sender can press **Continue with this** to put the answer into a session.
+
+What you sent and still wait for is listed under **Waiting on colleagues**, where you can **Withdraw** it.
 
 ### Rules for questions
 

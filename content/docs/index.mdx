@@ -28,24 +28,23 @@ docs build on.
 ## Find your way around
 
 <Cards>
-  <Card title="Getting started" href="/docs/getting-started" description="Install the Mac app, or use the web app and the terminal, and open your first room." />
-  <Card title="The apps" href="/docs/apps" description="The desktop app, the web app at plrl.host/app and the terminal client." />
+  <Card title="Getting started" href="/docs/getting-started" description="Install the desktop app, or use the web app, and open your first room." />
+  <Card title="The apps" href="/docs/apps" description="The desktop app, the web app at plrl.host/app and the plural command." />
   <Card title="How it fits together" href="/docs/concepts" description="Host, hub and relay, roles, and what stays on your computer." />
   <Card title="Agents and models" href="/docs/agents" description="Claude Code, Codex, an API key or a local model; skills, sub-agents, MCP servers and plugins." />
-  <Card title="Run it yourself" href="/docs/self-hosting" description="Share over your network, a tunnel or your own relay, and keep a host running on a server." />
-  <Card title="Reference" href="/docs/reference" description="Commands, keys, settings and the plural-host CLI." />
+  <Card title="Run it yourself" href="/docs/self-hosting" description="How a room is reached, a host on a server or in a container, and chat apps." />
+  <Card title="Reference" href="/docs/reference" description="Commands, keys, settings and the plural CLI." />
 </Cards>
 
 ## The shape of Plural
 
-- **A shared live session.** The host runs the agent. Guests join from a browser, the desktop app or a
-  terminal, and see everything live.
+- **A shared live session.** The host runs the agent. Guests join from a browser or the desktop app,
+  and see everything live.
 - **Your model, your login.** Claude Code, Codex, other coding CLIs, an API key, any OpenAI-compatible
   endpoint or a local model. Keys never leave the computer that runs the agent.
 - **You approve what matters.** Write and exec actions wait for the host, and a run started by a guest is
   never waved through by a rule.
-- **One UI everywhere.** The desktop app and the web app share one interface, and the terminal client
-  keeps the same room open in a terminal.
+- **One UI everywhere.** The desktop app and the web app share one interface.
 - **Event-sourced.** An append-only log is the source of truth, so reconnecting, replaying and auditing
   come for free.
 - **Open where it counts.** The host, the apps and the protocol are open source, so what leaves your

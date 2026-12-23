@@ -10,6 +10,44 @@ what was added, and what went away, so you can find the new docs for each.
 
 ## 0.4: the workspace
 
+### 0.4.15, an agent that works longer
+
+- The agent keeps a visible list of its **steps**, leaves **commands in the background**, and the host can **put files back** as they were before a message: [Rooms](/docs/rooms#steps-and-background-commands), [Putting files back](/docs/rooms/approvals#putting-files-back).
+- It opens **pictures, PDFs and notebooks** from the project, and offers to **remember** what you tell it: [Agents](/docs/agents#what-the-agent-remembers).
+- **Sandboxed commands** on a Mac: [Approvals](/docs/rooms/approvals#sandboxed-commands).
+- **`plural run`** does one task without a window, for scripts and CI: [CLI](/docs/reference/cli#plural-run).
+- A session in a **git worktree** of its own, a **terminal** for the host, and a built-in **review** sub-agent: [Desktop app](/docs/apps/desktop#changes).
+- **Shortcuts** can be changed in Settings, updates wait for a restart, and new rooms answer **every message** by default: [Talking](/docs/rooms/talking).
+
+### 0.4.13 and 0.4.14, Windows, Linux and plans
+
+- The desktop app for **Windows** and **Linux**: [Install](/docs/getting-started/install#desktop-app).
+- **Plans** for organizations, with paid members and free guests: [Organizations](/docs/workspaces/organizations#plans).
+- Commands that cannot be undone always ask the host: [Approvals](/docs/rooms/approvals).
+
+### 0.4.12, continuing and finding sessions
+
+- **New session** can continue a session of another agent: [Import](/docs/rooms/history#import).
+- A visible message queue, and agent sounds.
+
+### 0.4.10, one program
+
+- `plural-host` is now **`plural`**, and the terminal client is gone, see [What was removed](#what-was-removed).
+- A paired device joins your rooms as the host: [Remote control](/docs/apps/web#remote-control).
+- **Clone from GitHub** opens a repository as a project.
+
+### 0.4.9, encrypted rooms
+
+- Rooms are **end-to-end encrypted** between each person and the host: [Security](/docs/security#end-to-end-encryption).
+- **Handoff** between colleagues, the list of what you sent, and one bell for all that waits: [Inbox](/docs/workspaces/inbox).
+- **Telegram and Discord** are set up in the apps: [Chat apps](/docs/self-hosting/chat-apps).
+
+### 0.4.8, on this computer until shared
+
+- A new session in the desktop app stays off the relay until you share it: [How a room is reached](/docs/self-hosting).
+- **Changes** works with several repositories, with a wide diff, push, stash, history and conflicts: [Desktop app](/docs/apps/desktop#changes).
+- A search of the context also covers the channels' chats and connectors: [Context](/docs/workspaces/context).
+
 ### 0.4.0, one interface and organizations
 
 - **The desktop app** joined the repository as a Mac app that carries its own engine: [Desktop app](/docs/apps/desktop).
@@ -40,16 +78,16 @@ what was added, and what went away, so you can find the new docs for each.
 - **Approvers.** A participant the host names can answer other people's tool calls: [Approvals](/docs/rooms/approvals#approvers).
 - **Teammates lend their agents.** The room's agent can hand a task to a teammate's agent on their computer: [Working together](/docs/rooms/working-together).
 - **Control your computer from a phone.** Pair a device and drive your sessions from it: [Web app](/docs/apps/web#remote-control).
-- **Code mode is the default.** The agent writes a short snippet that calls the file tools, so it can read several files and filter in one step: [Code mode](/docs/agents/code-mode).
+- **Code mode.** The agent writes a short snippet that calls the file tools, so it can read several files and filter in one step: [Code mode](/docs/agents/code-mode).
 - **Sub-agents can be turned off and on**, and a refused call no longer ends the run: [Sub-agents](/docs/agents/sub-agents).
 - **Chat apps.** Talk to a session from Telegram or Discord: [Chat apps](/docs/self-hosting/chat-apps).
 - **Plugin hooks** grew from a few to a full set, with tool, summary, input and watching events: [Plugin hooks](/docs/agents/plugins/hooks).
 
 ## Also since the 0.2 line
 
-- **A prompt history** that shows where you are, in the terminal and the browser.
+- **A prompt history** that shows where you are.
 - **Forking.** Copy a session into a new one, whole or from before a prompt: [Sessions and history](/docs/rooms/history).
-- **Continue a Claude Code or Codex session** from the start screen of the apps, or from the terminal with `plural import claude`.
+- **Continue a Claude Code or Codex session** in the apps, or from a terminal with `plural host --import claude`.
 - **Danger zone**, a host mode where guests' edits and commands run without asking, and a container for the host that sees only the project.
 - **`plural stop`** ends every Plural process, and `plural doctor` finds duplicate installs.
 - **A faster installer** that warms the host up, calls out other copies on your `PATH` and resumes a cut-off download.
@@ -63,5 +101,7 @@ what was added, and what went away, so you can find the new docs for each.
   Conflict warnings between teammates' sessions were dropped for now.
 </Callout>
 
-- **LAN, tunnel and key-only team hosting in the apps.** The desktop and web apps start rooms through the relay. The terminal client keeps `--local`, same-network and `--tunnel` for people who want them: [Sharing a session](/docs/self-hosting).
-- **Telegram and Discord in the desktop app.** The apps use Plural's own chat. The chat bridge stays available from the terminal and the command line: [Chat apps](/docs/self-hosting/chat-apps).
+- **The terminal client** (0.4.10), with its `F2` settings, `plural -r`, `-c`, `-p`, `plural join`, `plural import` and `plural update`. Work in the desktop or web app, start rooms with `plural host` and script with `plural run`: [From a terminal](/docs/apps/terminal).
+- **Your own relay, tunnels and same-network hosting** (0.4.10). Rooms go through the Plural relay or stay on this computer: [How a room is reached](/docs/self-hosting).
+- **Sign in with Claude** as a provider (0.4.10). Choose Claude Code to use a Claude subscription: [Agents and models](/docs/agents).
+- **Asking a joined session for a briefing** with `/ask`. `/ask` now writes to a colleague's inbox: [Inbox](/docs/workspaces/inbox).

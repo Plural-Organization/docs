@@ -1,19 +1,21 @@
 ---
 title: Install
-description: Install the Mac app, link your computer to the web app, or install the terminal client on macOS, Linux and WSL.
+description: Install the desktop app on macOS, Windows or Linux, link your computer to the web app, or install the command line.
 icon: Download
 ---
 
-## Mac app
+## Desktop app
 
-The app carries its own engine, so it needs nothing else.
+The app carries its own engine, so it needs nothing else. All versions are on the [releases page](https://github.com/Plural-Organization/Plural/releases).
+
+### macOS
 
 - Apple silicon (M1 and newer): [Plural-Code-arm64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-arm64.dmg)
 - Intel: [Plural-Code-x64.dmg](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x64.dmg)
 
-Open the `.dmg` and drag Plural to Applications. All versions are on the [releases page](https://github.com/Plural-Organization/Plural/releases).
+Open the `.dmg` and drag Plural to Applications.
 
-### Opening it the first time
+### Opening it the first time on a Mac
 
 The app is not notarized by Apple yet, so macOS stops it the first time with "Apple could not verify Plural":
 
@@ -26,14 +28,31 @@ This is needed once. Only if both fail, remove the quarantine flag as a last res
 xattr -dr com.apple.quarantine /Applications/Plural.app
 ```
 
+### Windows
+
+- x64: [Plural-Code-x64.exe](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x64.exe)
+
+Run the installer; it installs for your user and needs no administrator. It is not signed yet, so Windows SmartScreen warns the first time: choose **More info**, then **Run anyway**.
+
+The agent runs its commands in bash, which Windows does not have. Install [Git for Windows](https://git-scm.com/download/win), which brings one, or name a `bash.exe` in the `PLURAL_BASH` environment variable. The bash that starts WSL is not used.
+
+### Linux
+
+- x64, Debian and Ubuntu: [Plural-Code-amd64.deb](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-amd64.deb)
+- arm64, Debian and Ubuntu: [Plural-Code-arm64.deb](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-arm64.deb)
+- x64, any distribution: [Plural-Code-x86_64.AppImage](https://github.com/Plural-Organization/Plural/releases/latest/download/Plural-Code-x86_64.AppImage)
+
+```bash
+sudo apt install ./Plural-Code-amd64.deb   # then start Plural from the menu, or run plural-code
+```
+
+The AppImage needs no install: make it executable (`chmod +x`) and run it. On Ubuntu 24.04 and newer an AppImage is not allowed to start its sandbox, so use the `.deb` there.
+
 ### First run
 
-The app walks through four steps. Each can be done later from Settings except the first.
+One window asks who will do the work: an agent app you already pay for (Claude Code, Codex and others), an API key, or a model on this computer. See [Agents and models](/docs/agents). Then the app offers the folders Claude Code and Codex worked in, to open as projects. Nothing is copied until you open a session.
 
-1. **The Plural engine.** The app drives `plural-host`, which runs sessions and the agent. It ships inside the app.
-2. **Your Plural account.** Sign in to share sessions through the Plural relay and to join an organization. The app shows a code, the browser opens Plural's sign-in, you confirm the code there, and the app hears back on its own.
-3. **The AI.** An agent app you already pay for and are signed in to (Claude Code, Codex), an API key, or a model on this computer. See [Agents and models](/docs/agents).
-4. **A project.** Open a folder and start the first session.
+You can choose **Set up later** and do all of it from Settings. Sign in to your Plural account to share sessions and to join an organization: the app shows a code, the browser opens Plural's sign-in, and you confirm the code there.
 
 ## Web app
 
@@ -46,7 +65,7 @@ plural login
 
 `plural login` opens a browser page where you confirm that the code on it is the one in your terminal, and starts the background daemon the web app talks to. See [Web app](/docs/apps/web) for what it does and how to link a computer from the page.
 
-## Terminal
+## Command line
 
 macOS and Linux, arm64 and x64. Windows through WSL.
 
@@ -54,15 +73,15 @@ macOS and Linux, arm64 and x64. Windows through WSL.
 curl -fsSL https://raw.githubusercontent.com/Plural-Organization/Plural/main/install.sh | sh
 ```
 
-The script downloads two checksummed programs side by side: the `plural` client and the `plural-host` host, a frozen build with Python and the model SDKs inside, so there is no Python, `uv` or dependency resolve at install time. The host is started once before the installer ends, because the first start of a new install is the slow one, so that wait happens in the installer and not in your first command. If it finds another copy of `plural` or `plural-host` on your `PATH`, the installer says which comes first and leaves it alone.
+The script downloads one checksummed program, `plural`, a frozen build with Python and the model SDKs inside, so there is no Python, `uv` or dependency resolve at install time. It is started once before the installer ends, because the first start of a new install is the slow one. If the installer finds another copy of `plural` on your `PATH`, it says which comes first and leaves it alone. A download that was cut off continues where it stopped when you run the installer again.
 
 | Variable | What it does |
 | --- | --- |
 | `PLURAL_VERSION` | Install a specific release instead of the latest |
-| `PLURAL_INSTALL_DIR` | Where the programs go, default `~/.local/bin` |
+| `PLURAL_INSTALL_DIR` | Where the program goes, default `~/.local/bin` |
 | `PLURAL_HOST_PACKAGE` | Install the host from a package index instead of the frozen build |
 
-To stay current, `plural update` installs the latest release and `plural update --check` only says whether there is one. See the [CLI reference](/docs/reference/cli).
+To update, run the installer again. See [From a terminal](/docs/apps/terminal#updating) and the [CLI reference](/docs/reference/cli).
 
 ## Check it works
 
@@ -75,4 +94,4 @@ plural doctor
 
 ## Uninstall
 
-Remove the app from Applications and the programs with `rm ~/.local/bin/plural ~/.local/bin/plural-host` and `rm -rf ~/.local/share/plural`. Your sessions, keys and settings live in `~/.plural`; deleting that folder removes them for good, including the host key and the saved sign-in.
+Remove the app from Applications (or uninstall it as any program on Windows and Linux), and the command line with `rm ~/.local/bin/plural` and `rm -rf ~/.local/share/plural`. Your sessions, keys and settings live in `~/.plural`; deleting that folder removes them for good, including the host key and the saved sign-in.
