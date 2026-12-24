@@ -4,11 +4,22 @@ description: The room link, who is admitted, one-time invites, viewers asking to
 icon: DoorOpen
 ---
 
-There are two ways into a room. A teammate in your organization can join a [room shared in a channel](/docs/workspaces/shared-rooms). Anyone else uses the **room link**.
+There are two ways into a room. A teammate in your organization can join a [room shared in a channel](/docs/workspaces/shared-rooms). Anyone else uses a **link**.
+
+## Copy link
+
+**Copy link** in the header makes a link for watching: anyone who has it comes in at once as a viewer, for 24 hours, and can ask you for the right to write. At most eight people watch by link at a time. A new session in the desktop app is only on your computer until you copy a link or share it.
+
+The arrow beside it has the other ways:
+
+- **Copy a one-use invite to write:** one person goes in as a participant without your answer, within an hour.
+- **Copy the room link:** the permanent link, see below.
+- **Reset the links…** ends the links you gave out and makes new ones.
+- **Close the session to others…** takes it off the relay.
 
 ## The room link
 
-The link at the top of the conversation (the **Invite** button in the apps, `/invite` in the terminal) is **permanent**: it never expires, it works for any number of people, and it stays the same when you resume the session, as long as the address of your host stays the same. You can send it at any time.
+The room link is **permanent**: it never expires, it works for any number of people, and it stays the same when you resume the session. `/invite` copies it too, and `plural host` prints it.
 
 Anyone who opens it waits on a screen that says the host has to let them in. You get a card in the list of things that wait for you, with their name and the program they use. Until you answer they see nothing of the room.
 
@@ -30,7 +41,7 @@ A request that nobody answers lapses after two minutes, at most five people can 
 | `/invite open` | Anyone with the link goes in at once, for a team you trust. The link is then as good as a password, keep it private |
 | `/invite approve` | Back to letting each person in (the default) |
 
-The same choice is in **Room settings** in the apps, and in `F2` → Session → *People who use the room link* in the terminal. A host started by a script can use `--admission open` (or `PLURAL_ADMISSION=open`).
+The same choice is under *Room link* in **Room settings**. A host started by a script can use `plural host --admission open` (or `PLURAL_ADMISSION=open`).
 
 <Callout type="warn" title="With open admission the link is a password">
   Anyone who finds an open link is in. Keep it private, and end it with `/invite revoke` if it leaks. A host with nobody there to let people in, such as a server, can start with `PLURAL_ADMISSION=open`.
@@ -53,12 +64,8 @@ The host can take the right back with `/access revoke alia`. `/access` alone lis
 | `open` (default) | It goes straight to the agent, attributed to the participant |
 | `review` | It becomes a proposal and waits for the host, who approves, edits (`e`) or rejects it |
 
-Change it with `/mode open|review`, from Room settings, or at start with `--prompts`. Tool calls need the host's approval in both modes, and a run that contains a participant's prompt always asks, whatever the rules say. In the apps the settings read "Ask me before letting someone in" and "Guests' prompts: Wait for my review".
+Change it with `/mode open|review`, from Room settings, or at start with `--prompts`. Tool calls need the host's approval in both modes, and a run that contains a participant's prompt always asks, whatever the rules say. The setting is *Guests' prompts*.
 
 ## Who else can read the room
 
 A room shared in a channel is reached with a pass the hub signs for a member of the organization. A private room hands out passes only to its owner and the people they let in. See [Shared rooms](/docs/workspaces/shared-rooms).
-
-## Who a guest can ask the agent about
-
-A guest can ask the host's agent, through a [briefing](/docs/rooms/working-together#briefings), how the work went. The host chooses who may ask with `/ask share off|ask|team`.

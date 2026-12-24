@@ -13,28 +13,16 @@ with them. Handover removes that single point of failure without anyone copying 
 
 ## Handing it over
 
-<Tabs items={['Apps', 'Terminal']}>
-  <Tab value="Apps">
-    Open the menu of a person in the people list and choose **Hand over the host**. They get a window they cannot miss, *Bob wants to hand you the host*, with **Yes, take over the host** and **No, thanks**.
+Open the menu of a person in the people list and choose **Hand over the host**, or type `/handover alia`. They get a window they cannot miss, *Bob wants to hand you the host*, with **Yes, take over the host** and **No, thanks**.
 
-    **Yes** asks for the folder with the project on their computer, in the system's own folder dialog. The Plural program that runs there starts the new host, and the page becomes the new host's: same room, same history.
+**Yes** asks for the folder with the project on their computer, in the system's own folder dialog. The Plural program that runs there starts the new host, and the page becomes the new host's: same room, same history.
 
-    It needs the page signed in and Plural running on that computer. Without it, the window shows the same set-up steps as starting a room, and a command to run in a terminal on that computer, in the folder the agent should work in.
-  </Tab>
-  <Tab value="Terminal">
-    ```text
-    /handover alia          # offer your seat to Alia
-    /handover cancel        # take the offer back
-    ```
-
-    Alia sees a card, presses `y` in her terminal, and the room moves to her computer. Her terminal opens the system folder dialog for the folder the agent will work in, or asks for a path when there is no dialog.
-  </Tab>
-</Tabs>
+It needs the page signed in and Plural running on that computer. Without it, the window shows a command to run in a terminal on that computer, in the folder the agent should work in.
 
 ## Conditions
 
-- The session is on a relay: not `--local`.
-- The person is connected and able to write.
+- The session is on the relay (not `--local`), and is not shown in a channel. Take it off the channel first.
+- The person is connected and able to write, with a Plural no older than yours.
 - While they take it, you cannot start anything new, and once the session is packed nobody can add to it.
 - An offer nobody answers, or a takeover that stalls, lapses after five minutes. If taking it fails, they stay in the room and you can offer again.
 - `/handover cancel` takes the offer back.

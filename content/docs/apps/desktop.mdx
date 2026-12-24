@@ -1,20 +1,20 @@
 ---
 title: Desktop app
-description: "The Mac app: sessions, mission control, quick prompt, the menu bar, voice, changes, settings and updates."
+description: "The app for Mac, Windows and Linux: sessions, mission control, quick prompt, voice, changes, a terminal, settings and updates."
 icon: Laptop
 ---
 
-Plural for Mac is an Electron app that carries Plural's engine, `plural-host`, so there is nothing else
-to install. It hosts sessions on your Mac, joins sessions other people host, and keeps an eye on all of
-them at once. [Install it](/docs/getting-started/install#mac-app) first.
+The desktop app carries Plural's engine, `plural`, so there is nothing else to install. It hosts
+sessions on your computer, joins sessions other people host, and keeps an eye on all of them at once.
+[Install it](/docs/getting-started/install#desktop-app) first.
 
-<Callout title="macOS only, for now">
-  The app is built and tested on macOS. The code has Windows and Linux branches, but they are not packaged or tested.
+<Callout title="What Windows and Linux do not have yet">
+  The app does not update itself there (install the newer package over the old one), *Open in editor* is missing, and voice needs a Whisper key, since on-device speech is a macOS service. On Windows the agent runs its commands in the bash of [Git for Windows](https://git-scm.com/download/win).
 </Callout>
 
 ## The screen
 
-On the left, the sidebar: your organizations as a rail, then channels, shared rooms, direct messages and your own sessions, grouped by project. A single title bar on top holds search (`⌘K`), what waits for you and your inbox. The room fills the middle, and the details panel (`⌘I`), the preview (`⌘⇧P`) and the board (`⌘⇧B`) open beside it.
+On the left, the sidebar: your organizations as a rail, then channels, shared rooms, direct messages and your own sessions, grouped by project. A single title bar on top holds search (`⌘K`) and the bell, which collects what waits for you and what colleagues sent. The room fills the middle, and the details panel (`⌘I`), the preview (`⌘⇧P`) and the board (`⌘⇧B`) open beside it.
 
 - **Your own sessions** are grouped by project folder. A green dot means the session is running.
 - **Organizations** switch from the rail, or with `⌘1` to `⌘9` (`⌘1` is your own sessions, `⌘2` onward the organizations in order).
@@ -27,8 +27,11 @@ See [Workspaces](/docs/workspaces) for organizations and channels.
 A session is one conversation with an agent in one project folder. `⌘N` starts a new one in the most recent project, or asks for a folder.
 
 - **Stopping and deleting.** Stopping ends the host process, the session stays in the sidebar and resumes when opened. Deleting ends it for everyone and removes its history from this computer, after a confirmation (turn the confirmation off in Settings, General).
-- **Limits.** The relay allows five rooms per computer. The app keeps at most four running and stops the one you looked at least recently to make room.
-- **Continue another agent's session.** On the start screen you can continue a Claude Code or Codex session in Plural. See [Sessions and history](/docs/rooms/history#import).
+- **On this computer until you share it.** A new session does not use the relay. Copying an invite, or sharing the session in a channel, opens it to others.
+- **Limits.** A computer runs up to 30 sessions at once. After that the app asks which one to stop.
+- **Continue another agent's session.** *New session* has **Continue from another agent**, for sessions of Claude Code, Codex and pi. See [Sessions and history](/docs/rooms/history#import).
+- **Clone from GitHub** opens a repository as a new project.
+- **A session in its own worktree.** The second button on a project gives the session a copy of the repository on a branch of its own, see [below](#worktrees).
 
 The rest of what happens in a room, approvals, permission modes, chat, branches, preview and board, is the same in every app: see [Rooms](/docs/rooms).
 
@@ -38,7 +41,7 @@ The rest of what happens in a room, approvals, permission modes, chat, branches,
 
 ## Quick prompt
 
-`⌥Space` anywhere on the Mac, even with the window in the background, opens a small box over everything. Type a prompt, pick the session with `↑` and `↓` (most recent first, the one on screen preselected) and press Enter. Set `PLURAL_QUICK_SHORTCUT` to another accelerator, or `off`.
+`⌥Space` anywhere on the Mac, even with the window in the background, opens a small box over everything. Type a prompt, pick the session with `↑` and `↓` (most recent first, the one on screen preselected) and press Enter. Choose other keys in **Settings → Shortcuts**, or set `PLURAL_QUICK_SHORTCUT` to an accelerator, or `off`.
 
 ## The menu bar
 
@@ -48,15 +51,32 @@ The icon shows how many things wait for you. Its menu lists each approval and qu
 
 ## Changes
 
-The **Changes** tab in the details panel reads git in the session's folder. It works for sessions this app hosts.
+The **Changes** tab in the details panel reads git in the session's folder, also when it holds several repositories. It works for sessions this app hosts.
 
-- **Branch line:** the current branch, ahead and behind counts, total lines changed. It refreshes after the agent's tool calls.
-- **Files** grouped as modified, added, deleted and untracked, each with line counts. Click a file for its diff against the last commit.
-- **Stage and unstage** with the checkboxes, or *Stage all*.
+- **Branch menu:** switch to a local or remote branch, or type a new name to create one. When switching would overwrite uncommitted changes, git refuses and the tab names the files.
+- **Fetch, pull and push.** Pull only moves the branch forward. Push never forces: when the remote has commits yours does not, pull first.
+- **Files** grouped as conflicts, modified, added, deleted and untracked, each with line counts. Click one and every change opens in a wide diff, in one column or side by side.
+- **Stage and unstage** with the checkboxes or *Stage all*, and single hunks in the wide diff.
 - **Discard** a file or one hunk. Discarding always asks first, and an untracked file is deleted.
-- **Commit** what is staged, or everything with *Commit all*. *Write it for me* fills the message from the changes themselves, without asking the agent. `⌘Enter` commits.
+- **Commit** what is staged, or everything with *Commit all*. *Write it for me* fills the message from the changes themselves, without asking the agent. `⌘Enter` commits. **Undo commit** takes the last one back while it is not on the remote.
+- **Stash**, and **History** with the commits of the branch and who wrote each line.
+- **Conflicts** of a merge, a rebase or a stash are listed first, with buttons to keep one side or both.
+- **Review** asks the agent's built-in [`review` sub-agent](/docs/agents/sub-agents) to read the change.
 
-Nothing in the tab pushes, resets hard or cleans.
+Nothing in the tab forces a push, resets hard or cleans.
+
+### Worktrees [#worktrees]
+
+A session started with **New session in its own worktree** works in a copy of the repository on a branch of its own (`plural/…`), cut from what you have checked out. The agent does not touch your checkout, and two sessions do not write over each other. Its Changes tab shows how far the branch is from yours:
+
+- **Merge** commits what the agent left and merges the branch into the one it was cut from. Your repository must be on that branch, and a merge that conflicts changes nothing.
+- **Discard** removes the worktree and its branch and stops the session. It asks first.
+
+A worktree starts without untracked files such as `node_modules` or `.env`.
+
+## Terminal
+
+``Ctrl+` `` opens terminals in the folder of a session you host, a tab for each. They are your own shell: nobody in the session sees them, and the agent does not read them. You can show a local address a program prints in the preview, and add selected text to your message. What runs ends with the session or the app.
 
 ## Voice
 
@@ -73,14 +93,23 @@ Open Settings from the sliders icon in the sidebar footer. `/` searches, `Esc` c
 
 | Section | What is there |
 | --- | --- |
-| General | Interface language, alerts, sessions per project in the sidebar, folded projects, confirm before deleting |
-| Appearance | Light, dark or system; accent colour; wallpaper (Plural's scenes or your own picture), halftone and dim |
+| Learning | Short lessons on the app |
+| General | Interface language, alerts, agent sounds, sessions per project in the sidebar, folded projects, asking before deleting |
+| Appearance | Light, dark or system; accent colour; wallpaper |
 | Chat | Who the agent answers in new sessions, the send key, the crew strip, hold `⌥` to talk, showing agent steps |
-| AI provider | The provider and model new sessions use, API keys, testing a provider |
-| Agent apps | Installing and signing in to command line agents Plural can drive |
+| Shortcuts | Other keys for the main shortcuts |
+| AI provider | The agent and model new sessions use, installing and signing in to agent apps, API keys, testing a provider |
+| Usage and budget | What your sessions spent |
 | Connectors | Tools the agent can use (MCP) |
-| Account | Your Plural account, sign in and out |
-| About | The engine command, running the setup again, updates, credits |
+| Chat apps | [Telegram and Discord](/docs/self-hosting/chat-apps) |
+| Computers | [Remote control](/docs/apps/web#remote-control) of this computer |
+| Account, Plans | Your Plural account and your organizations' plans |
+| Privacy | Whether the app counts what is used |
+| About | The version and updates, the setup again, reporting a problem |
+
+## Open in your editor
+
+On a Mac, a session you host has a button that opens its folder in an editor installed on the computer: Cursor, VS Code, Windsurf, Zed, Xcode, IntelliJ IDEA, PyCharm, WebStorm, GoLand or Sublime Text. A file open beside the chat has the same button.
 
 ## Languages
 
@@ -88,24 +117,26 @@ English, Russian (Русский), Kazakh (Қазақша) and Chinese (中文).
 
 ## Updating
 
-On a Mac the installed app updates itself. **Settings, About, Updates** and **File, Check for Updates…** look at the newest release, and **Update and restart** downloads the new build, checks it against the release's checksum and replaces the app. It needs no Apple Developer ID.
+On a Mac the installed app updates itself, and never restarts on its own. It looks for a new release when it starts and every few hours, downloads it in the background and checks it against the release's checksum. Then a card in the sidebar offers **Restart** or **Later**. If you do not restart, the new version is installed when you quit. **Settings, About, Updates** and **File, Check for Updates…** do the same by hand. A restart stops the sessions this app runs.
 
-**File, Open at Login** (installed app) opens the app, without its window, when you log in, so the web app at plrl.host finds the engine already running after a restart.
+On Windows run the newer installer, and on Linux install the newer package over the old one.
+
+**File, Open at Login** (macOS and Windows, installed app) opens the app, without its window, when you log in, so the web app at plrl.host finds the engine already running after a restart.
 
 ## How the app finds the engine
 
-Every session, account and agent action goes through `plural-host`. The app looks for it in this order:
+Every session, account and agent action goes through `plural`. The app looks for it in this order:
 
-1. `PLURAL_HOST_CMD`, if set: the command to run, split on spaces, so it can carry arguments (`uv run plural-host`).
-2. The engine of the repository the app is built from (`.venv/bin/plural-host`), or of the checkout `PLURAL_REPO` names. Use this while developing, since a checkout has the newest protocol.
+1. `PLURAL_HOST_CMD`, if set: the command to run, split on spaces, so it can carry arguments (`uv run plural`).
+2. The engine of the repository the app is built from (`.venv/bin/plural`), or of the checkout `PLURAL_REPO` names. Use this while developing, since a checkout has the newest protocol.
 3. The engine the installed app carries.
-4. `plural-host` on your `PATH`. Opened from the Dock an app gets a short `PATH`, so it adds `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`.
+4. `plural` on your `PATH`. Opened from the Dock an app gets a short `PATH`, so it adds `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`.
 
 The engine's **daemon** is also what the web app at plrl.host talks to. The app starts it for you, and an older daemon still running from before an update is ended when the app opens (after a yes, if sessions run).
 
 ## Keyboard shortcuts
 
-On Windows and Linux `⌘` is `Ctrl`.
+On Windows and Linux `⌘` is `Ctrl` and `⌥` is `Alt`. **Settings → Shortcuts** gives other keys to the quick prompt, search, a new session, joining, mission control, back and forward, the sidebar, session details, the board, the preview, the terminal and the microphone.
 
 | Shortcut | What it does |
 | --- | --- |
@@ -114,22 +145,25 @@ On Windows and Linux `⌘` is `Ctrl`.
 | `⌘K` | Search |
 | `⌘⇧M` | Show or hide mission control |
 | `⌥Space` | Quick prompt, from anywhere on the Mac |
+| `⌘[` `⌘]` | Back or forward |
 | `⌘B` | Show or hide the sidebar |
 | `⌥↑` `⌥↓` | Previous or next channel, discussion, session or message in the sidebar. It opens when you let go, `Esc` cancels |
 | `⇧↑` `⇧↓` | The same, outside a field with text |
 | `⌥⇧↑` `⌥⇧↓` | Previous or next unread channel, discussion or message |
 | `⌘⌥↑` `⌘⌥↓` | Previous or next organization, your own sessions included |
-| `Ctrl Tab` `Ctrl ⇧Tab` | Next or previous organization |
+| `Ctrl Tab` `Ctrl ⇧Tab` | Step through the rooms you opened last. Letting go of `Ctrl` opens the one picked, `Esc` cancels |
 | `⌘1` to `⌘9` | `⌘1` your own sessions, `⌘2` onward the organizations in order |
 | `⌘I` | Show or hide session details |
 | `⌘⇧P` | Show or hide the preview |
 | `⌘⇧B` | Show or hide the board |
+| `` Ctrl+` `` | Show or hide the terminal, in a session you host |
 | `⌘⇧V` | Start or stop the microphone |
 | `Enter` or `⌘Enter` | Send, as chosen in Settings, Chat. `⇧Enter` adds a line |
 | `Tab` | Accept a `/` command or `@` mention suggestion |
 | `1` to `4` | Pick an answer to the agent's question |
 | `⌘Z` / `Delete` | Board: undo your last mark / delete the selected mark |
 | `⌘Enter` | Commit, in the Changes tab |
+| `⌥↑` `⌥↓` | Previous or next change, in the wide diff |
 | `Esc` | Close dialogs, mission control, settings |
 
 ## Privacy

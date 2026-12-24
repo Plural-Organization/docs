@@ -1,65 +1,61 @@
 ---
 title: Hosts on a server
-description: Run a host in the cloud or on your own machine as a service, and keep the agent's commands in a container.
+description: Run a host on your own machine or as a container, and keep the agent's commands away from your computer.
 icon: Server
 ---
 
-The **host** runs the agent with your key and keeps the log. On a server it connects out to the relay, so it needs no public address and no open port.
+The **host** runs the agent with your key and keeps the log. On a server it connects out to the Plural relay, so it needs no public address and no open port.
 
-## The host in the cloud
+## On your own machine [#own-machine]
 
-The image `deploy/host.Dockerfile` runs a host as a service. Give it a volume at `/data`, which keeps the log, the room, the host key and the workspace across restarts, and these variables:
+A Mac mini, a home server or any box you can shell into. Install the [command line](/docs/getting-started/install#command-line), link the machine to your account and set up its agent:
+
+```bash
+plural login --no-browser      # prints an address to open anywhere
+plural agent key anthropic     # or another provider
+plural agent use anthropic
+```
+
+Then either:
+
+- **Work with it from your own devices.** `plural remote on`, `plural remote allow <folder>` and `plural remote pair` let a paired phone or browser start and open sessions there, see [Remote control](/docs/apps/web#remote-control). The daemon has to be running: `plural login` starts it, and `plural daemon` runs it in the foreground, which is what a service manager needs.
+- **Keep one room running.** `plural host --room <id>` in the project folder continues the same session after a restart. Run it under your service manager, and open the host link it prints in an app.
+
+**Anyone who can read the host link can become the host**, so keep the output private.
+
+## As a container
+
+The image `deploy/host.Dockerfile` in the [repository](https://github.com/Plural-Organization/Plural) runs a host as a service. Build it, give it a volume at `/data`, which keeps the log, the room, the host key and the workspace across restarts, and set these variables:
 
 | Variable | |
 | --- | --- |
-| `PLURAL_RELAY_URL` | required, for example `wss://relay.example.com` |
+| `PLURAL_RELAY_URL` | required, `wss://relay.plrl.host` |
 | `ANTHROPIC_API_KEY` | or another provider, see [Configuration](/docs/reference/configuration) |
 | `GIT_URL` | the repository the agent works on, cloned into the workspace the first time. A token in the URL is removed from the clone's remote |
 | `GIT_BRANCH` | optional |
 | `PLURAL_ROOM` | optional, a fixed room id. Without it the host picks one and keeps it in `/data/room` |
 | `PLURAL_HOST_NAME` | optional, the name the room sees |
 
-When it starts, the host prints the room, the room link and the host link to its log. Start it with `PLURAL_ADMISSION=open` if nobody is there to let people in, and keep the link private then. Open the host link in a web app or with `plural join` to approve actions and create more invites. **Anyone who can read the log can become the host**, so keep the logs private.
-
-- **Railway:** a service with `RAILWAY_DOCKERFILE_PATH=deploy/host.Dockerfile` (or `deploy/railway/host.json`) and a volume at `/data`.
-- **Render:** the `plural-host` worker in `render.yaml`.
-- **Any VM:** `deploy/cloud-init.yaml` installs Docker, builds the image and runs it. Fill in the three values at the top.
+When it starts, the host prints the room, the room link and the host link to its log. Open the host link in an app to approve actions and create more invites. Start it with `PLURAL_ADMISSION=open` if nobody is there to let people in, and keep the link private then.
 
 The image runs as an unprivileged user and has git, ssh, curl and ripgrep. A project that needs another toolchain, such as Node or Go, builds its own image `FROM` this one.
 
-## On your own machine [#own-machine]
+<Callout title="When the relay asks for an account">
+  The host stops and says *this relay needs an account*. Sign the volume in once by running `plural login --no-browser --no-daemon` in the same image with the same `/data`.
+</Callout>
 
-A Mac mini, a home server or any box you can shell into. Install Plural with the installer, then keep the host running as a service with a fixed room:
+## Your project in a container [#container]
 
-```bash
-mkdir -p ~/.config/plural
-cat > ~/.config/plural/host.env <<'ENV'
-PLURAL_RELAY_URL=wss://relay.example.com
-PLURAL_ROOM=r_team
-PLURAL_WORKSPACE=/home/you/project
-ANTHROPIC_API_KEY=sk-ant-...
-ENV
-chmod 600 ~/.config/plural/host.env
-```
-
-- **Linux:** copy `deploy/systemd/plural-host.service` to `~/.config/systemd/user/`, then `systemctl --user enable --now plural-host`. The links are in `journalctl --user -u plural-host`.
-- **macOS:** copy `deploy/launchd/dev.plural.host.plist` to `~/Library/LaunchAgents/`, then `launchctl load ~/Library/LaunchAgents/dev.plural.host.plist`. The links are in `~/Library/Logs/plural-host.log`, readable only by you.
-
-The room id stays the same across restarts, so the log and the session continue where they were.
-
-## In a container [#container]
-
-`bash` is not sandboxed on your machine. To keep the agent's commands away from the rest of your computer, run the host in Docker:
+`bash` is not sandboxed on your machine, unless you choose [sandboxed commands](/docs/rooms/approvals#sandboxed-commands) on a Mac. To keep the agent's commands away from the rest of your computer, run the host in Docker:
 
 ```bash
 cd your-project
-ANTHROPIC_API_KEY=... path/to/plural/scripts/plural-sandbox --local
-plural join "<the host link it prints>"
+ANTHROPIC_API_KEY=... path/to/plural/scripts/plural-sandbox
 ```
 
-The script builds the host image from `deploy/host.Dockerfile` and starts it with **only the project folder** mounted at `/workspace`. Commands the agent runs, `bash` included, then reach that folder and nothing else of this machine: not your home folder, SSH keys, cloud credentials or other projects. The container runs as an unprivileged user with every Linux capability dropped, no privilege escalation, at most 512 processes and 4 GB of memory.
+Open the host link it prints in the desktop or web app. The script builds the host image from `deploy/host.Dockerfile` and starts it with **only the project folder** mounted at `/workspace`. Commands the agent runs, `bash` included, then reach that folder and nothing else of this machine: not your home folder, SSH keys, cloud credentials or other projects. The container runs as an unprivileged user with every Linux capability dropped, no privilege escalation, at most 512 processes and 4 GB of memory.
 
-- Without `--local` the host goes through the relay as usual, and the room link works from anywhere.
+- The host goes through the relay as usual, and the room link works from anywhere.
 - The network stays open, because the agent needs its model's API. A command can still send what it reads in the project to the internet. Approvals still apply inside the container.
 - The model's key comes from `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and the other provider variables, and `PLURAL_PRESET` / `PLURAL_MODEL` pick the model. Agent CLIs (Claude Code, Codex) are not in the image.
 - The host's data (sessions, keys) lives in the `plural-sandbox-data` volume, not in `~/.plural`.

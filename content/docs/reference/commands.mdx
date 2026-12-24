@@ -11,14 +11,14 @@ Type `/` in the message box to list commands and skills. What a command shows op
 | Command | What it does |
 | --- | --- |
 | `/help` | Commands and keys |
-| `/team <message>` | Write to the room. In mention mode the agent reads it, otherwise it does not see it. `@name <message>` writes to one person |
+| `/team <message>` | Write to the room. In mention mode the agent reads it, otherwise it does not see it. `/to-team` and `/chat` are the same. `@name <message>` writes to one person |
 | `/replies mention\|all` | The agent answers only `@plrl` and reads the rest as chat, or answers every message (host) |
 | `/who` | Participants |
 | `/access [allow\|deny\|revoke <name>]` | A viewer asks to write. The host answers by name |
 | `/kick <name>` | Remove someone (host) |
 | `/copy` | Copy the last reply |
-| `/settings` | Open the settings |
-| `/quit` | Leave |
+| `/draw` | Open the [board](/docs/rooms/preview-and-board#board) |
+| `/leave` | Leave the room |
 
 ## Letting people in and roles
 
@@ -44,11 +44,11 @@ Type `/` in the message box to list commands and skills. What a command shows op
 
 | Command | What it does |
 | --- | --- |
-| `/fork [title]` | Fork the session you host and go on in the fork (terminal) |
-| `/resume <id or title>` | Switch to another of your sessions without quitting (terminal) |
-| `/compact` | Summarize the older conversation now, keeping the newest turns as they are (host) |
+| `/compact` | Summarize the older conversation now, keeping the newest turns as they are, or before the agent's next step when it is busy (host) |
 | `/usage` | Tokens spent in this session per model, for the conversation, summaries and each sub-agent |
 | `/context` | What fills the agent's prompt now, and how much of the latest request came from the cache |
+| `/trace [all]` | What the last run did and what each step spent, or the whole session |
+| `/preview <port\|url> [title]`, `/preview off` | Show a server on this computer, or a site, in the [preview](/docs/rooms/preview-and-board), or stop (host) |
 | `/import` | Show the address a chat in Claude, ChatGPT or Grok can send its conversation to (host) |
 
 ## Colleagues and other sessions
@@ -59,16 +59,16 @@ Type `/` in the message box to list commands and skills. What a command shows op
 | `/task @name <text>` | Send a task |
 | `/review @name <text>` | Send a review request |
 | `/tell @name <text>` | Send a message that asks nothing |
-| `/ask <question>` (in a session you joined) | Ask its agent for a [briefing](/docs/rooms/working-together#briefings). `/ask`, `/ask --update`, `/ask give`, `/ask share off\|ask\|team` (host) |
-| `/brief` | The same as the briefing form of `/ask` |
+| `/handoff @name <text>` | Ask a colleague to hand their work over to you: the branch, what is done and what is left |
+| `/brief share off\|ask\|team` | Who may [ask your agent](/docs/rooms/working-together#briefings) about this session (host) |
 
 ## Agent tools
 
 | Command | What it does |
 | --- | --- |
-| `/skills [search\|add\|rm …]` | List, find and install [skills](/docs/agents/skills) |
+| `/skills [search\|add\|rm\|on\|off …]` | List, find, install and turn on [skills](/docs/agents/skills) |
 | `/skill:<name> [request]` | Run a skill by hand |
-| `/agents [rm <name>]` | The [sub-agents](/docs/agents/sub-agents). The host creates one with a short form |
+| `/agents [rm <name>]` | List the [sub-agents](/docs/agents/sub-agents), or remove one (host) |
 | `/mcp [import\|add\|on\|off\|restart\|rm]` | [MCP servers](/docs/agents/mcp) |
 | `/plugins [new <name>\|rm <name>\|reload]` | List the host's [plugins](/docs/agents/plugins), create one or reload them (host) |
 | `/<plugin command>` | Run a command a plugin added. They appear in the suggestions |

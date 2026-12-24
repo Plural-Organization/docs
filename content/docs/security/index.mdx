@@ -12,12 +12,12 @@ answers each is in the [threat model](/docs/security/threat-model).
 
 | Part | Runs on | Can touch |
 | --- | --- | --- |
-| The agent and its tools | The host's computer, inside `plural-host`, in the session's project folder | What the session's permission mode allows, and what the host approves |
-| `plural-host` processes | The host's computer | The project folder and `~/.plural` (settings, keys, sessions) |
+| The agent and its tools | The host's computer, inside `plural`, in the session's project folder | What the session's permission mode allows, and what the host approves |
+| `plural` processes | The host's computer | The project folder and `~/.plural` (settings, keys, sessions) |
 | The app's page | Your computer, sandboxed | Only the methods the app's main process exposes |
 | Guests | Their own computers | Their prompts reach the host's agent. They never touch the host's files directly |
 | A lent agent | The guest's computer, in the folder the guest picked | That folder only. Only the report goes back to the room |
-| The relay | Plural's server, or yours | Forwards room traffic. Decides nothing, stores nothing |
+| The relay | Plural's server | Forwards room traffic. Decides nothing, stores nothing |
 | The hub | Plural's servers | Organizations, channels, chat, pages, inbox items, connector keys and the list of shared rooms |
 
 A session someone else hosts runs on their computer. Joining one runs nothing on yours, except a task you take for an agent you lend.
@@ -47,11 +47,16 @@ Read more in [Approvals and permissions](/docs/rooms/approvals).
 | Connector calls | When an agent uses a connector | Through the hub, which holds the key |
 | Usage counts | Only if you agree | To PostHog (EU), see below |
 
-Rooms that stay on "this computer only" do not use the relay at all. The host, the apps and the protocol are open source, so what leaves the computer can be checked in the code: everything that uploads sits in one module, with tests that private rooms and other people's approvals are not sent.
+A new session in the desktop app does not use the relay until you share it, and one started with `plural host --local` never does. The host, the apps and the protocol are open source, so what leaves the computer can be checked in the code: everything that uploads sits in one module, with tests that private rooms and other people's approvals are not sent.
 
-<Callout type="warn" title="End-to-end encryption is not there yet">
-  The relay and the hub see content in plain text. Trust them like you would trust any service you route a team's work through. Private rooms are never uploaded to the hub, and a private chat message is private from guests, not from the host.
-</Callout>
+## End-to-end encryption
+
+What people say to a room and what the room answers is sealed between each person and the host, so the relay passes on what it cannot read. The lock in the session's header says whether that holds now: *The relay cannot read this session* when everyone in it is on the sealed channel. It opens a code to compare with the other person, for when you want to be sure nobody stands in between.
+
+- The relay still sees who connects and when, the size of messages, and a [shared preview](#the-preview-frame).
+- While one person in the room uses a version or a link that cannot seal, the room is marked as not encrypted, because the host tells them everything in plain text.
+- The **hub** is not covered: it reads chat, pages, inbox items and connector calls. Trust it like any service you route a team's work through.
+- A private chat message is private from guests, not from the host.
 
 ## Keys and secrets
 
@@ -67,7 +72,7 @@ The desktop app's window runs with context isolation, sandbox and no Node integr
 
 - The window never navigates away from the app. Links open in the system browser, and only `https` ones on a short allow-list.
 - The built page allows scripts from the app itself only, frames from `http` and `https` only, and no plugins.
-- **Git** runs only in a hosted room's folder, with an argument list (never a shell string), with prompts off, a timeout, and every path checked to stay inside the folder with no symbolic links on the way. Nothing pushes, resets hard or cleans, and discarding asks first.
+- **Git** runs only in a hosted room's folder, with an argument list (never a shell string), with prompts off, a timeout, and every path checked to stay inside the folder with no symbolic links on the way. Nothing forces a push, resets hard or cleans, and discarding asks first.
 - The page talks to the engine through the daemon over a local socket that only your own user can open.
 
 ## The preview frame
@@ -77,7 +82,7 @@ The preview shows a page from the host's dev server, or a site the host (or the 
 - Only an `http` or `https` address without a user name or password, on another origin than the app's, may load in the frame.
 - Guests load the address the host hands out on the relay. They never connect to the host's computer directly. A site on the internet loads from its own address in every viewer's frame, so it cannot be used to reach the relay's or the host's network.
 - The origin always shows in the address bar, with "Everyone sees this site". An address the agent opened says "Opened by the agent", and the host approves it.
-- The frame is sandboxed (scripts, forms, same origin and popups only): no downloads, no dialogs, no navigation of the app. It gets no permissions, and popups open in the system browser.
+- The frame is sandboxed (scripts, forms and same origin only): no popups, no downloads, no dialogs, no navigation of the app. It gets no permissions.
 
 ## Microphone and permissions
 
@@ -90,6 +95,8 @@ The daemon that the web app talks to listens on loopback only, and refuses a req
 ## Privacy
 
 The web app and the desktop app ask first. If you agree, they count a fixed list of actions with PostHog (EU), such as opening the app, sending a message or joining a room, under your account id when you are signed in and a random id of the browser when you are not. **No cookies, no screen recording, and never message text, file names, commands, names, room ids or links.** The list is in the app's source, `app/src/lib/analytics-schema.ts`. Nothing is sent before you agree, when the browser asks not to be tracked, or from a copy served at any other address. The host sends nothing. Download totals come from GitHub releases once a day.
+
+**Report a problem** (Settings, About, or the Help menu of the desktop app) is separate. The dialog shows all it would send: your words and, unless you untick them, details such as the version and the system. Your messages, code and files are not in it, and links, paths and keys are taken out of the errors. It goes only when you press **Send**, also to PostHog and even if you did not agree to the counting. When you are signed in, your email goes with it while "You can write to me at …" is ticked, which it is at first.
 
 ## Reporting a problem
 

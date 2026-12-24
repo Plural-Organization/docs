@@ -23,7 +23,7 @@ The agent runs on a computer of yours, not on a server of ours. The page reaches
 <Steps>
   <Step>
     ### Install Plural on that computer
-    Run the installer from [Install](/docs/getting-started/install#terminal), or install the [Mac app](/docs/apps/desktop), which starts the daemon for you.
+    Run the installer from [Install](/docs/getting-started/install#command-line), or install the [desktop app](/docs/apps/desktop), which starts the daemon for you.
   </Step>
   <Step>
     ### Run `plural login`
@@ -60,7 +60,7 @@ The same app has a phone layout: back and forward, new sessions inside an organi
 
 ## Remote control
 
-You can drive your own computer from another device, for example start and watch a session from your phone while your laptop is open at home. It needs an account, a computer with the daemon running and awake, and a relay that serves it (the hosted one does).
+You can drive your own computer from another device, for example start and watch a session from your phone while your laptop is open at home. It needs an account, and a computer that is awake with the daemon running.
 
 On the computer, open the web app, then **Settings → Computers**, under *This computer*:
 
@@ -91,10 +91,10 @@ plural remote off
 ```
 
 <Callout type="warn" title="A paired device is the host">
-  A paired device is the host of every room it opens, permission modes included. Pair only devices that are yours. Revoking one stops the rooms it opened through the daemon; restart a room you started in a terminal if that device opened it.
+  A paired device is the host of every room on this computer, permission modes included, though it can never turn on the danger zone. Pair only devices that are yours. Revoking one shuts it out of every room within a second, and the rooms keep running.
 </Callout>
 
-The relay joins a browser and a computer only within one account, and every message between them is sealed and numbered, so the relay can neither read nor forge remote control. One session has one host on a computer: `plural -r` on a session that already runs says so instead of starting a second one.
+The relay joins a browser and a computer only within one account, and every message between them is sealed and numbered, so the relay can neither read nor forge remote control. One session has one host on a computer: `plural host --room` on a session that already runs says so instead of starting a second one.
 
 ## Privacy
 

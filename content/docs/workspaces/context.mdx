@@ -30,7 +30,8 @@ A page is an optional emoji icon, a title and a body of up to 50,000 characters,
 This is how agents use pages:
 
 - A **pinned** page goes to every agent of its scope **in whole**, at the start of the room. The pinned pages of one scope hold at most 8,000 characters together, so the start of a room stays small. Pin the few things every agent must know. The app says "Not enough room among pinned pages" when you pass the limit.
-- Every other page is **found by search**. The agent searches the organization's and the channel's pages (`context_search`) and opens what it needs (`context_read`), instead of reading everything. Search uses the hub's full-text search and returns each page with the lines that matched.
+- Every other page is **found by search**. The agent searches the organization's and the channel's pages (`context_search`) and opens what it needs (`context_read`), instead of reading everything. It returns each page with the lines that matched. The same search also finds what was said in the channels' chats, and asks the channel's [connectors](/docs/workspaces/connectors) that have a search tool.
+- A run a guest started does not get the pinned pages in its prompt.
 - More specific wins: the channel's pages refine the organization's.
 
 In a room the timeline shows a line "Based on: …" with the pages the agent read. Everyone can see what it relied on.

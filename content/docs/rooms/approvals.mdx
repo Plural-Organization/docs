@@ -11,7 +11,7 @@ The agent asks before it does something its permission mode does not allow. Writ
 
 The host sees the request above the message box, with the tool and what it touches, and a timer:
 
-| Answer | Terminal key | What it does |
+| Answer | Key | What it does |
 | --- | --- | --- |
 | Allow once | `y` | This call only |
 | For the room | `a` | Allow, and remember the suggested pattern for the rest of the session |
@@ -23,17 +23,30 @@ Guests see that the agent is waiting on the host. An approval that nobody answer
 
 ## Permission modes
 
-The host decides how much the agent may do without asking. `shift+tab` cycles the modes in the terminal, the badge under the message box does it in the apps, and everyone sees the current mode.
+The host decides how much the agent may do without asking. The host picks the mode in the menu under the message box, and everyone sees the current one there.
 
 | Mode | What the agent may do |
 | --- | --- |
 | Ask before changes (default) | Reads freely. Every edit and command waits for the host, unless a rule allows it |
 | Accept edits | Edits files without asking. Commands still ask |
+| Sandboxed commands (Mac) | Edits files and runs commands without asking, each command in a sandbox. One that has to leave it asks |
 | Plan mode | Only reads and researches, then replies with a plan. Edits and commands are refused |
 | Auto mode | Edits and runs commands without asking, as long as the run is the host's own |
 | Danger zone | Edits and runs commands without asking, also when a guest started the run |
 
-Deny rules hold in every mode, and a run that contains a participant's prompt still asks before edits and commands, even in auto mode. When a plan is ready the host picks how to start it: `a` in auto mode, `e` accepting edits, `y` asking before changes, or `n` to keep planning. A restarted host always comes back in the default mode.
+Deny rules hold in every mode, and a run that contains a participant's prompt still asks before edits and commands, even in auto mode. When a plan is ready the host picks how to start it: in auto mode, accepting edits, asking before changes, or not yet, to keep planning. A resumed session comes back in the mode it had, except the danger zone, which goes back to the default. A room handed over by another host starts in the default mode.
+
+Some things ask in every mode: a command that cannot be undone, like `git reset --hard`, a file that makes other programs run things (`.git`, `.vscode`, CI workflows, `.mcp.json` and the like), and a note for the [project's memory](/docs/agents#what-the-agent-remembers).
+
+### Sandboxed commands [#sandboxed-commands]
+
+On a Mac a command can run without asking, kept in by the system:
+
+- it changes files only in the project, and not those that make other programs run things;
+- it has no network, not even to a server on your own computer, and cannot start or steer other apps;
+- it does not read secrets (`.env`, keys, `~/.ssh` and other credential stores) or your own folders, such as Documents and other projects.
+
+Tests, linters, builds and `git commit` mostly work. Installing packages, `git push` and tests that start a server do not: the agent then asks you to run that one command outside. Deleting what cannot be brought back still asks, and so does every command of a guest's run. Linux and Windows have no such mode yet. There the whole host can run in [a container](/docs/self-hosting/cloud-host#container).
 
 ## Rules
 
@@ -57,7 +70,7 @@ When you step away, a run waits on a card only you can answer. Name a participan
 /approver               # who can
 ```
 
-An approver sees the approval cards of other people's runs and answers `once` or `reject`. They cannot make a rule (`always`, `block`), open a folder outside the room, or approve a call their own prompt started. You can still answer first. In the apps, the same is in the people list. Name only someone you would let sit at your keyboard: they decide what runs on your computer, and your computer has to stay on.
+An approver sees the approval cards of other people's runs and answers `once` or `reject`. They cannot make a rule (`always`, `block`), open a folder outside the room, approve a call their own prompt started, or answer for a command that cannot be undone, like `git reset --hard`. You can still answer first. In the apps, the same is in the people list. Name only someone you would let sit at your keyboard: they decide what runs on your computer, and your computer has to stay on.
 
 ## Folders outside the room
 
@@ -68,18 +81,26 @@ The agent's file tools work inside the folder the session was started in. A path
 - The host's own prompts open folders without a question, since they are the host's own disk. The deny-list still holds everywhere (`.ssh`, `.aws`, `.gnupg`, `.plural`, `.env`, keys).
 - The filesystem root, the home folder or a folder that holds it is marked on the card as broad.
 
-<Callout type="warn" title="bash is not sandboxed">
-  Shell commands are not covered. `bash` asks the host as before, but a command can reach any path the host's user can. Treat a command you approve as running with your full rights. To keep commands away from the rest of your computer, [run the host in a container](/docs/self-hosting/cloud-host#container).
+<Callout type="warn" title="bash is not sandboxed by default">
+  Shell commands are not covered. `bash` asks the host as before, but a command can reach any path the host's user can. Treat a command you approve as running with your full rights. To keep commands away from the rest of your computer, use sandboxed commands on a Mac, or [run the host in a container](/docs/self-hosting/cloud-host#container).
 </Callout>
 
 ## The danger zone
 
-Hosts who tire of answering for every command a guest's prompt starts can turn on the **danger zone**: `/danger on` in the terminal, a switch with a warning in the apps. From then on the edits and commands a guest or a person with write access asks the agent for run on your computer without asking you, and everyone in the room sees a red *Danger zone* mark.
+Hosts who tire of answering for every command a guest's prompt starts can turn on the **danger zone**: type `/danger on` (`/danger off` turns it off). From then on the edits and commands a guest or a person with write access asks the agent for run on your computer without asking you, and everyone in the room sees a red *Danger zone* mark.
 
 - A command can do anything your account can, so you answer for everything that runs while it is on.
 - It does **not** open what lies outside the project: a folder outside the room, or a file the built-in protections cover, still asks you or is refused. Deny rules still hold, and plan mode still refuses changes.
 - It never lifts the guest taint for a run that a colleague's [inbox](/docs/workspaces/inbox) item joined.
-- It is never one key away: `shift+tab` skips it, and there is no command-line flag for it. It switches off when the room restarts.
+- It is never one click away: the permission menu does not offer it, a paired device cannot turn it on, and there is no command-line flag for it. It switches off when the room restarts.
+
+### Trusting one person
+
+To skip the Allow button for one colleague and not for everyone, open their menu in the list of people and pick **Trust: run their prompts without asking**. What their own prompts start then edits and runs on your computer as in the danger zone, while everyone else still asks, and everyone sees a *trusted* mark by their name. It does not cover a colleague's inbox item or a run someone else's prompt joined. Trust ends when they leave or lose write access, and when the room restarts. **Ask me again for their runs** ends it sooner.
+
+## Putting files back
+
+Under each message after which the agent changed files, the host has **Put files back**: those files go back to how they were before the message, and files the agent made are removed. The conversation stays, and the agent is told. A file that someone changed after the agent is left as it is and named. What commands changed is not undone: for that there is git. Files are kept for the last hundred messages with changes, on the host's computer.
 
 ## Guest budget
 

@@ -13,7 +13,7 @@ sees its commands in the suggestions and can run the ones the plugin allows.
 
 ## Create one
 
-The easiest way is to ask the agent: it has a built-in `plural-plugins` skill with this whole guide, loads it when you ask for a plugin, and writes the file for you to install. In the terminal client, as the host:
+The easiest way is to ask the agent: it has a built-in `plural-plugins` skill with this whole guide, loads it when you ask for a plugin, and writes the file for you to install. In a session you host, in the desktop or web app:
 
 ```text
 /plugins new hello      creates ~/.plural/plugins/hello.py from a template
@@ -29,9 +29,9 @@ Open the file, edit it, run `/plugins reload`, then `/hello` in the room.
 A plugin can also be a folder, `~/.plural/plugins/<name>/`, that starts from `plugin.py`. The folder is a Python package, so `plugin.py` imports its other modules relatively, `from .client import Tracker`. Packages it needs from PyPI go in a `requirements.txt` next to it. They are installed into the folder's own `.deps`, apart from the host and from other plugins. Install one from a git repository, a folder or a single file:
 
 ```bash
-plural-host plugins install https://github.com/acme/plural-plugin-tracker
-plural-host plugins install ~/code/my-plugin --name tools
-plural-host plugins install ./ci.py
+plural plugins install https://github.com/acme/plural-plugin-tracker
+plural plugins install ~/code/my-plugin --name tools
+plural plugins install ./ci.py
 ```
 
 The name comes from the source, without a `plural-plugin-` or `plural-` prefix, unless `--name` gives one. A git repository is cloned without its history, and `requirements.txt` is installed with `uv`, which has to be on the `PATH`. A plugin already installed under that name is not replaced, and a failed install leaves nothing behind.
@@ -54,7 +54,7 @@ def setup(plural):
 
 `plural.command(name, description="", usage="", host_only=False)` registers an `async` handler for `/name`. Names use `a-z`, `0-9`, `-` and `_`, and cannot reuse a built-in command or another plugin's command. `host_only=True` refuses the command to everyone but the host. Viewers cannot run commands.
 
-`shortcut` binds a key that runs the command with no arguments in the terminal client: `ctrl+<letter>` or `f5` to `f12`, as in `@plural.command("ship", shortcut="f5")`. The client's own keys and a key another plugin took make the plugin fail to load. A host-only command's key works for the host alone.
+`shortcut` names a key for the command, `ctrl+<letter>` or `f5` to `f12`, as in `@plural.command("ship", shortcut="f5")`. The host still checks it (a reserved key, or one another plugin took, makes the plugin fail to load), but no client binds it now: it was the terminal client's, which is gone.
 
 ### The context
 
@@ -94,7 +94,7 @@ async def deploy(ctx):
     await ctx.reply(await ctx.run("./deploy.sh", target))
 ```
 
-A question goes only to the person who ran the command. The terminal opens it under the composer (`esc` closes it), and the apps put it first in the inbox. One question is open per person at a time. `ctx.ask` sees the conversation so far, cannot call tools and adds nothing to the history. Its tokens count as session usage.
+A question goes only to the person who ran the command. The app puts it first in what waits for them. One question is open per person at a time. `ctx.ask` sees the conversation so far, cannot call tools and adds nothing to the history. Its tokens count as session usage.
 
 `ctx.prompt` goes through the same path as a typed prompt. In `review` mode a guest's prompt becomes a proposal, write and exec actions still wait for the host, and `PLURAL_GUEST_RUN_TOKENS` applies. When a plugin wraps a short request in longer instructions, pass the short one as `display`: the room sees `what is overfitting?` marked `via /btw`, and the full text the agent got stays folded under it.
 
@@ -185,7 +185,7 @@ def setup(plural):
 
 ## Model providers
 
-A plugin can offer a model provider: a company gateway, a local server, any API that speaks the OpenAI or Anthropic protocol. It shows in the host's model settings next to the built-in presets:
+A plugin can offer a model provider: a company gateway, a local server, any API that speaks the OpenAI or Anthropic protocol. It shows in the host's model settings (**Settings → AI provider**) next to the built-in presets:
 
 ```python
 def setup(plural):
@@ -216,7 +216,7 @@ def setup(plural):
 
 ## Forking and switching sessions
 
-A command the host runs can fork the session and move the host's terminal client between sessions:
+A command the host runs can fork the session and ask the host's client to move between sessions:
 
 ```python
 def setup(plural):
@@ -230,7 +230,7 @@ def setup(plural):
         await ctx.switch(ctx.args)
 ```
 
-`await ctx.fork(title=None, before_prompt_id=None, switch=False)` copies the session, whole or up to before a prompt, into a new one and returns its id. `await ctx.switch(room)` asks the host's client to leave this session for another one this host keeps.
+`await ctx.fork(title=None, before_prompt_id=None, switch=False)` copies the session, whole or up to before a prompt, into a new one and returns its id. `await ctx.switch(room)` asks the host's client to leave this session for another one this host keeps. No client acts on the switch now, so open the fork from the app's session list.
 
 ## Which tools the agent has
 
