@@ -14,19 +14,20 @@ A sub-agent that only reads can work in the background: the agent goes on, and i
 
 A sub-agent shows up as one `Agent` line in the conversation with what it is doing right now. Click it to see everything it looked at. The line ends with the model it used, its tool calls and its tokens. In the apps, a small **crew** of pixel figures above the message box shows each one at work (turn it off in Settings, Chat).
 
-## The Crew tab
+## Helpers
 
-The **Crew** tab in the details panel shows the crew larger, and:
+**Agent**, **Helpers** in the panel beside the chat (`⌘I`) shows the crew larger, and:
 
 - lists the sub-agents with their model (fast or main) and whether they only read, with a switch to turn each off for this session;
 - adds one from a template (reviewer, test runner, docs writer), saved to `.agents/agents` in the project;
+- lists the commands and sub-agents that run in the background, with a button to stop each;
 - sets the policy for teammates' agents and the organization's other sessions: ask me, allow or off.
 
 What each sub-agent spent shows in the usage popover.
 
 ## Create your own
 
-`/agents` lists them, and the Crew tab adds one from a template. Or add your own as Markdown files in `.agents/agents`, `.claude/agents` or `.plural/agents`, in the project or the home folder. The format is the one Claude Code uses:
+`/agents` lists them, and **Helpers** adds one from a template. Or add your own as Markdown files in `.agents/agents`, `.claude/agents` or `.plural/agents`, in the project or the home folder. The format is the one Claude Code uses:
 
 ```markdown
 ---

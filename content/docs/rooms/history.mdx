@@ -17,7 +17,7 @@ plural host --room <id>   # continue one from a terminal
 plural rm <id>            # delete one
 ```
 
-A resumed session works in the folder it was started in, even when you are somewhere else. The conversation continues where it stopped, the people who were in the room come back with their old links while those are valid, and new invites work as usual. The title is the first prompt unless you named it with `--title`.
+A resumed session works in the folder it was started in, even when you are somewhere else. The conversation continues where it stopped, the people who were in the room come back with their old links while those are valid, and new invites work as usual. The agent names a session in a few words after its first prompt, and `--title` names it yourself. Turn the naming off with `PLURAL_NAME_SESSIONS=false`, and the title is the first prompt.
 
 The apps also keep the rooms you joined as a guest. Opening one takes you back in without a new invite, as long as the host is running. After more than 24 hours away the host is asked to let you in again, and you come back as the same person.
 
@@ -44,7 +44,7 @@ Work that began in another agent can go on in Plural.
 
 ### From Claude Code, Codex or pi
 
-In the apps, **New session → Continue from another agent** lists the sessions those agents keep on this computer. From a terminal, for Claude Code:
+In the desktop app, **New session → Continue from another agent** lists the sessions those agents keep on this computer. From a terminal, for Claude Code:
 
 ```bash
 plural host --import claude              # the latest Claude Code session kept for this folder
@@ -55,6 +55,10 @@ plural host --import claude --workspace ~/app --title moved
 A new session opens in that folder. The other conversation is put in your agent's notes: the newest turns whole and the older ones left out when they do not fit, with its tool calls and results cut down to one line each. Secrets are removed on the way in. The agent reads it as background from earlier work, not as instructions, and carries on from there: the first prompt you type is the continuation.
 
 Claude Code keeps its sessions per folder in `~/.claude/projects` (`CLAUDE_CONFIG_DIR` moves it), so run the command from the project's folder or pass `--workspace`.
+
+### By a link from Claude Code or Codex [#by-a-link]
+
+You can also ask from inside Claude Code or Codex. Connect Plural there once, as an MCP server at `https://accounts.plrl.host/mcp` with your Plural account, and say "continue this in Plural". The agent answers with a link. On the same computer it opens the desktop app, which shows the session it found. Press **Continue**. The link holds the session's id only, so the conversation stays on your computer.
 
 ### From a chat in Claude, ChatGPT or Grok
 

@@ -37,7 +37,7 @@ with your key, and the room is the window everyone else looks through.
 The agent is the model that answers. The first run asks for it, and **Settings → AI provider** changes it later:
 
 - **An agent app** signed in with its own login: Claude Code, Codex, Gemini CLI, Copilot CLI and others. Settings installs it and signs you in.
-- **An API key** for Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek or any OpenAI-compatible endpoint.
+- **An API key** for Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek or, as **Custom endpoint**, any OpenAI-compatible server.
 - **A local model** through Ollama or another local server.
 
 See [Agents and models](/docs/agents) for the details, including environment variables for scripts.
@@ -46,7 +46,7 @@ See [Agents and models](/docs/agents) for the details, including environment var
 
 - **The timeline.** Your prompts, the agent's replies as prose, and each tool call as one compact row. An edit opens as a diff with line numbers. Long runs fold their older steps behind one toggle.
 - **The message box.** Type and press Enter. `/` lists commands and skills, `@` mentions people and the agent. A message sent while the agent works reaches it after its current step.
-- **The side panel** (`⌘I`). Who is here, what waits for the host, the prompt queue, the permission rules, usage and the trace.
+- **The panel beside the chat** (`⌘I`). The changes, the people, and what the agent can use. The plus in it opens the preview, the terminal, the board and documents.
 
 When the agent wants to change a file or run a command, an **approval** appears above the message box.
 In the default mode it asks before it changes anything: allow once, allow for the session, reject or block.

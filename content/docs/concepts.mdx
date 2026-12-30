@@ -14,7 +14,7 @@ to follow, and tells you what leaves your computer and what never does.
 | **Host** (`plural`) | Your computer | Runs the agent, keeps the session log, decides what the agent may do and what leaves the machine. Open source. |
 | **Apps** | Your computer or your browser | The desktop app and the web app at `plrl.host/app`. One interface for both. Open source. |
 | **Relay** | Plural's servers | Carries live room traffic between the host and the people in a room. It decides nothing and stores nothing. |
-| **Hub** | Plural's servers | Organizations, channels, the list of shared rooms, chat, context pages, each person's inbox and connectors. Closed source. |
+| **Hub** | Plural's servers | Organizations, channels, the list of shared rooms, chat, tasks, files, context pages, each person's inbox and connectors. Closed source. |
 | **Accounts** | Plural's servers | Who you are, and which computers are yours. Part of the same backend as the hub. |
 
 The agent never runs on a server of ours. It runs on the host's computer, under the host's key, and a
@@ -32,6 +32,7 @@ room is a window onto it.
 Organization ── pages, connectors and skills for the whole company
   ├─ Channel (backend, frontend, business …)
   │    ├─ chat and topics
+  │    ├─ tasks and files
   │    ├─ pages, connectors and skills of the channel
   │    └─ Rooms shared in it
   ├─ Direct messages
@@ -39,7 +40,7 @@ Organization ── pages, connectors and skills for the whole company
 ```
 
 - **Organization.** The people of one company or team, who are accounts. A member sees every channel and every shared room at once. Roles are *owner*, *admin*, *member* and *guest*.
-- **Channel.** A domain of work. It holds chat, shared context, the connectors and skills that are turned on for it, and a list of rooms. A channel is not a repository.
+- **Channel.** A domain of work. It holds chat, tasks, files, shared context, the connectors and skills that are turned on for it, and a list of rooms. A channel is not a repository.
 - **Room.** A live session with one agent, in one project folder, on one computer. A room can be your own, or *shared* in a channel. A shared room is open to the channel, private (listed, entered by the owner's yes) or hidden.
 - **Your own rooms.** A room you start outside any channel is yours and stays on your computer until you share it.
 

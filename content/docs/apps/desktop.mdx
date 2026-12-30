@@ -1,6 +1,6 @@
 ---
 title: Desktop app
-description: "The app for Mac, Windows and Linux: sessions, mission control, quick prompt, voice, changes, a terminal, settings and updates."
+description: "The app for Mac, Windows and Linux: sessions, mission control, quick prompt, voice, changes, a browser, a terminal, settings and updates."
 icon: Laptop
 ---
 
@@ -14,7 +14,7 @@ sessions on your computer, joins sessions other people host, and keeps an eye on
 
 ## The screen
 
-On the left, the sidebar: your organizations as a rail, then channels, shared rooms, direct messages and your own sessions, grouped by project. A single title bar on top holds search (`⌘K`) and the bell, which collects what waits for you and what colleagues sent. The room fills the middle, and the details panel (`⌘I`), the preview (`⌘⇧P`) and the board (`⌘⇧B`) open beside it.
+On the left, the sidebar: your organizations as a rail, then channels, shared rooms, direct messages and your own sessions, grouped by project. A single title bar on top holds search (`⌘K`) and the bell, which collects what waits for you and what colleagues sent. The room fills the middle, and [one panel](/docs/rooms#panel) (`⌘I`) opens beside it, with the changes, the people, the agent, and the browser (`⌘⇧P`), the terminal, the board (`⌘⇧B`) and documents in tabs.
 
 - **Your own sessions** are grouped by project folder. A green dot means the session is running.
 - **Organizations** switch from the rail, or with `⌘1` to `⌘9` (`⌘1` is your own sessions, `⌘2` onward the organizations in order).
@@ -29,7 +29,7 @@ A session is one conversation with an agent in one project folder. `⌘N` starts
 - **Stopping and deleting.** Stopping ends the host process, the session stays in the sidebar and resumes when opened. Deleting ends it for everyone and removes its history from this computer, after a confirmation (turn the confirmation off in Settings, General).
 - **On this computer until you share it.** A new session does not use the relay. Copying an invite, or sharing the session in a channel, opens it to others.
 - **Limits.** A computer runs up to 30 sessions at once. After that the app asks which one to stop.
-- **Continue another agent's session.** *New session* has **Continue from another agent**, for sessions of Claude Code, Codex and pi. See [Sessions and history](/docs/rooms/history#import).
+- **Continue another agent's session.** *New session* has **Continue from another agent**, for sessions of Claude Code, Codex and pi. Claude Code and Codex can also give you [a link](/docs/rooms/history#by-a-link) that opens their session here. See [Sessions and history](/docs/rooms/history#import).
 - **Clone from GitHub** opens a repository as a new project.
 - **A session in its own worktree.** The second button on a project gives the session a copy of the repository on a branch of its own, see [below](#worktrees).
 
@@ -51,7 +51,7 @@ The icon shows how many things wait for you. Its menu lists each approval and qu
 
 ## Changes
 
-The **Changes** tab in the details panel reads git in the session's folder, also when it holds several repositories. It works for sessions this app hosts.
+The **Changes** tab in the panel beside the chat reads git in the session's folder, also when it holds several repositories. It works for sessions this app hosts.
 
 - **Branch menu:** switch to a local or remote branch, or type a new name to create one. When switching would overwrite uncommitted changes, git refuses and the tab names the files.
 - **Fetch, pull and push.** Pull only moves the branch forward. Push never forces: when the remote has commits yours does not, pull first.
@@ -65,18 +65,37 @@ The **Changes** tab in the details panel reads git in the session's folder, also
 
 Nothing in the tab forces a push, resets hard or cleans.
 
+### By chapter [#by-chapter]
+
+**Read by chapter** tells the whole work of the session as a short story instead of a list of files: what is different now, then one idea at a time with only its own code. The agent writes the words and sorts the pieces, and the code is what git has. That is one question to the model, asked when you press the button, and it does not go into the chat.
+
+Nothing is left out: what no chapter speaks of stands under **Not in the story**, and tests, lock files and generated code under **Can be skimmed**. Mark a chapter as read and go on. A piece that changes afterwards is unread again. Press a line's number to say something about it to the agent.
+
 ### Worktrees [#worktrees]
 
 A session started with **New session in its own worktree** works in a copy of the repository on a branch of its own (`plural/…`), cut from what you have checked out. The agent does not touch your checkout, and two sessions do not write over each other. Its Changes tab shows how far the branch is from yours:
 
 - **Merge** commits what the agent left and merges the branch into the one it was cut from. Your repository must be on that branch, and a merge that conflicts changes nothing.
 - **Discard** removes the worktree and its branch and stops the session. It asks first.
+- In a session of a channel's [task](/docs/workspaces/tasks), **Send for review** opens the pull request.
 
 A worktree starts without untracked files such as `node_modules` or `.env`.
 
+## Browser
+
+In a session you host, the preview is a browser with tabs (`⌘⇧P`). Type a port, an address or words to search for.
+
+- **Your tabs are only yours.** **Show to everyone** shares a page with the session, as described under [Preview](/docs/rooms/preview-and-board).
+- **The agent can use some of them.** Ask it to try what it built, and it opens the page in a tab, clicks and types there, and you watch. A tab says who may use it: *you and the agent* for a page of this computer or one the agent opened, *only you* for a site you opened.
+- **Sign-ins.** Yours on sites are kept, and the agent never sees or uses them. Its own pages start with none. See [Security](/docs/security#the-browser).
+- **Keys.** While the browser has the keyboard, `⌘T`, `⌘W`, `⌘L`, `⌘R`, `⌘[` and `⌘]` work as in any browser.
+- A download asks where to save. When the agent sets off a download, a file choice or printing, it is refused.
+
+Files the chat names, and long code, open in tabs in the same way, under **Documents**. A file from outside the session's folder opens too, only to read.
+
 ## Terminal
 
-``Ctrl+` `` opens terminals in the folder of a session you host, a tab for each. They are your own shell: nobody in the session sees them, and the agent does not read them. You can show a local address a program prints in the preview, and add selected text to your message. What runs ends with the session or the app.
+``Ctrl+` `` opens terminals in the folder of a session you host, a tab for each. They are your own shell: nobody in the session sees them, and the agent does not read them. A local address a program prints opens in a tab of the browser, which only you see. You can add selected text to your message. What runs ends with the session or the app.
 
 ## Voice
 
@@ -136,7 +155,7 @@ The engine's **daemon** is also what the web app at plrl.host talks to. The app 
 
 ## Keyboard shortcuts
 
-On Windows and Linux `⌘` is `Ctrl` and `⌥` is `Alt`. **Settings → Shortcuts** gives other keys to the quick prompt, search, a new session, joining, mission control, back and forward, the sidebar, session details, the board, the preview, the terminal and the microphone.
+On Windows and Linux `⌘` is `Ctrl` and `⌥` is `Alt`. **Settings → Shortcuts** gives other keys to the quick prompt, search, a new session, joining, mission control, back and forward, the sidebar, the panel beside the chat, the board, the preview, the terminal and the microphone.
 
 | Shortcut | What it does |
 | --- | --- |
@@ -153,8 +172,8 @@ On Windows and Linux `⌘` is `Ctrl` and `⌥` is `Alt`. **Settings → Shortcut
 | `⌘⌥↑` `⌘⌥↓` | Previous or next organization, your own sessions included |
 | `Ctrl Tab` `Ctrl ⇧Tab` | Step through the rooms you opened last. Letting go of `Ctrl` opens the one picked, `Esc` cancels |
 | `⌘1` to `⌘9` | `⌘1` your own sessions, `⌘2` onward the organizations in order |
-| `⌘I` | Show or hide session details |
-| `⌘⇧P` | Show or hide the preview |
+| `⌘I` | Show or hide the panel beside the chat |
+| `⌘⇧P` | Show or hide the browser and preview |
 | `⌘⇧B` | Show or hide the board |
 | `` Ctrl+` `` | Show or hide the terminal, in a session you host |
 | `⌘⇧V` | Start or stop the microphone |

@@ -23,21 +23,19 @@ Your prompts, the agent's answers as prose, and each tool call as one compact ro
 
 The conversation is a group chat. In a new room the agent answers every message, and the host can switch it to **mention mode**, where it answers only a message that tags it with `@plrl`. See [Talking](/docs/rooms/talking).
 
-## The header and the details panel
+## The header and the panel beside the chat [#panel]
 
-The header shows the title, the folder, who else is here, **Copy link** with more ways to invite beside it, and toggles for the preview, the board and the details panel (`⌘I`). The more menu holds room and sharing options, the trace, skills, plugins, MCP servers and forking.
+The header shows the title, the folder, who else is here and **Copy link** with more ways to invite beside it. The more menu holds the room settings, the trace, plugins, forking and lending your agent.
+
+`⌘I` opens and hides the panel beside the chat. Its own tabs are always there:
 
 | Tab | What it shows |
 | --- | --- |
-| Room | Who is here, their role, who lends an agent. The host can change roles, name approvers, hand over the host and change the room's settings |
 | Changes | Git changes in the room's folder (desktop app, for rooms it hosts) |
-| Skills | Skills the agent can use, and which it used |
-| Plugins | The room's plugins |
-| MCP | MCP servers, with a store of ready-made connectors and every server in the official MCP registry |
-| Crew | Sub-agents, helpers and commands that run in the background, each with a stop button, and the policy for teammates' agents |
-| Rules | The policy rules that decide what the agent may do without asking |
-| Usage | What the room spent |
-| Trace | A tree of every run's steps and timings, one run or the whole session |
+| People | Who is here, their role, who lends an agent, the link to send. The host can change roles, name approvers, hand over the host and change the room settings |
+| Agent | What the agent can use, each on a page of its own: **Skills**, **Connections** (MCP servers), **Helpers** (sub-agents, commands that run in the background, and the policy for other people's agents) and **Rules** (what it may do without asking) |
+
+The plus opens a tool beside them, in a tab of its own: the [preview](/docs/rooms/preview-and-board), which is a [browser](/docs/apps/desktop#browser) in the desktop app, the [terminal](/docs/apps/desktop#terminal), the board and the documents of the session. A green dot says that something still runs there. What the room spent is under the [token count](#usage-and-budget).
 
 ## What waits for you
 
@@ -63,7 +61,7 @@ The agent can also open pictures, PDFs (up to 10 MB) and Jupyter notebooks from 
 
 For longer work the agent keeps a list of its steps. The one it is at stands above the message box with how many are done, and a click opens the whole list. Everyone in the room sees it.
 
-The agent can also leave a server, a build or a test run going and carry on. When a command ends, the agent is told and goes on by itself, at most ten times in a row without a word from you. After you stop the agent, nothing it left running starts it again.
+The agent can also leave a server, a build or a test run going and carry on. **Helpers** in the panel lists what runs, and the host can stop each. A message you write while a command runs does not wait for it: once the command has run for five seconds it moves to the background and the agent answers you. When one ends, the agent is told and goes on by itself, at most ten times in a row without a word from you. After you stop the agent, nothing it left running starts it again.
 
 ## Usage and budget
 

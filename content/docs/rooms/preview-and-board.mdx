@@ -6,12 +6,12 @@ icon: PenTool
 
 ## Preview
 
-The preview shows a website running on the host's computer beside the chat, for everyone in the room (`⌘⇧P`).
+The preview shows a website running on the host's computer beside the chat, for everyone in the room (`⌘⇧P`). In the desktop app, the host has a whole [browser](/docs/apps/desktop#browser) there: its other tabs are only yours, and **Show to everyone** shares a page as described here.
 
 1. The host starts their dev server and enters its port, or opens any `http(s)` address, here or with `/preview <port|url>`, and the agent can open one too.
 2. Everyone sees the page. The host's own window loads it from `localhost`. Guests load it through an address the host hands out on the relay.
 3. The page reloads a moment after the agent changes files.
-4. Phone, tablet and desktop widths, reload, and *open in the browser* are in the toolbar. *Change the port* and *Stop sharing* are at the bottom.
+4. Phone, tablet and desktop widths, reload, and *open in the browser* are in the toolbar. *Change the address* and *Stop sharing* are there too. A page of a server that does not run yet opens by itself when the server starts.
 
 Everyone's pointer shows on the page, and a person can pick a component and send it to the agent. These work where the frame loads through the relay (guests, and a host in a browser); a host in the desktop app loads `localhost` directly, so they are not there.
 
