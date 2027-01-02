@@ -1,0 +1,72 @@
+---
+title: Tasks
+description: A channel's list of work. Take a task and your agent starts on it, on a branch of its own, up to the pull request.
+icon: ListTodo
+---
+
+The **Tasks** tab of a channel holds the work of the team. Anybody in the organization reads it and adds to it. No agent starts on a task by itself: one does when somebody **takes** it, on that person's computer.
+
+<Callout title="What needs the desktop app">
+  Reading and adding tasks works everywhere. Taking one, preparing one with your agent and reading a colleague's change need the desktop app, because they work in a clone of the repository.
+</Callout>
+
+## Set the channel up
+
+An owner or admin names the channel's **Goal and repositories** once, at the top of the tab. A task is about one of these repositories, and starts from its main branch unless another base branch is named there.
+
+## Add a task
+
+- **New task:** a title, what to do and when it is done, the repository. Offer it to a colleague or leave it to whoever takes it, let it wait for another task, or tick **Do it next, not later**. Without that it goes to **For later**, unless you offer it to somebody.
+- **Prepare with your agent:** write one line and choose the repository. Your agent reads your clone of it and changes nothing, asks up to three questions, and writes what to do, when it is done and where to look. It offers to split work that is more than one pull request. You read the text and create the task. Until then the team sees nothing.
+- **From a session:** ask your agent, "make a task of this and put it in #checkout". You see the whole text and the channel, and confirm.
+- **From another assistant:** see [Tasks from Claude, ChatGPT or Cursor](#other-assistants).
+
+A task holds up to 10 **files** of 5 MB each. Pictures, text, Markdown and HTML pages open inside Plural, the rest is downloaded.
+
+What nobody touched in **For later** for 30 days goes to the archive. **Bring back** takes it out again.
+
+## Take one
+
+Open the task and press **Take and start**. The window shows how your agent starts: the clone it uses, the branch, the permission mode, and that only you see the session. The agent works in a [worktree](/docs/apps/desktop#worktrees) of its own, so your folder does not change.
+
+The agent does what the task's text says as if you had asked for it, so read the text first. The files go with it, marked as data from somebody else.
+
+## Send it for review
+
+**Send for review** on the session's Changes tab lists the commits and the files not committed yet, with a title and a text you can change. Nothing leaves your computer before you press the button. Then Plural commits those files, merges in the newest base, pushes the branch with your own git sign-in and opens the pull request with the GitHub CLI (`gh`). Without `gh` it offers the page to open it on. Nothing is pushed by force, and when the base conflicts nothing is pushed at all.
+
+Name a colleague under **Who should look at it** and the work waits in their inbox. They can **Read the change** in Plural, by file or [by chapter](/docs/apps/desktop#by-chapter), and write remarks on its lines. **Needs changes** puts the remarks on the pull request in their name, **All good** tells you that they looked. Neither approves the pull request on GitHub.
+
+### After it is sent
+
+While Plural is open and `gh` is signed in, it looks at the pull request once a minute:
+
+- **A check failed:** the end of its log goes to the session that wrote the code. The agent repairs it and Plural sends the repair, twice at most. You look at the change first when somebody else in the session may write, when the agent made commits itself, or when it changed anything in `.github/`. **Repair failed checks without asking** on the Changes tab turns this off, and in the danger zone nothing is given to the agent.
+- **A colleague left a remark:** it waits on the Changes tab and in your inbox. **Let the agent do it** gives it to the agent.
+- **It was merged:** the task closes by itself. A person merges it, never Plural.
+
+## Hand one over
+
+**Hand over** on the Changes tab, or in the task, gives your work to a colleague or to whoever takes it first. Your agent writes a note on what is done and what is left, and you change it as you like. Plural pushes the branch and tells the colleague. Your conversation with the agent does not go with it, and the whole organization can read the note.
+
+The task stays yours until they take it, and **Keep it** ends the handover. Their agent goes on from the same branch and pull request, and your copy can no longer push.
+
+When somebody is away, an owner or admin can choose **Take it over** in the task's menu. Only what was pushed comes with it, and the person and the channel see who took it.
+
+## Tasks from events on GitHub
+
+An owner or admin can let GitHub suggest tasks. **Events** on the Tasks tab has, for each repository, **A check failed on the main branch** (GitHub Actions) and **A new issue**, all or only those with a label. Plural adds the webhook with your `gh`, which takes an admin of the repository. Without that right the window shows what to add by hand.
+
+A suggestion waits under **Suggested** and uses no tokens: somebody accepts it or presses **Not needed**, and somebody takes it. It goes away by itself when the check passes or the issue is closed. The text of an issue is in the task only when somebody from the repository's team wrote it. A channel gets at most 30 suggestions a day.
+
+## Tasks from Claude, ChatGPT or Cursor [#other-assistants]
+
+Connect Plural to another assistant, and it can list your channels and tasks and add tasks in your name. Add this address where the assistant has custom connectors or MCP servers, and sign in with your Plural account:
+
+```text
+https://accounts.plrl.host/mcp
+```
+
+Then ask it: "add a task in Plural, in #checkout". The task says which assistant it came from. [accounts.plrl.host/connect](https://accounts.plrl.host/connect) lists what you connected and disconnects it.
+
+The same connection lets Claude Code and Codex [continue their session in Plural](/docs/rooms/history#by-a-link).

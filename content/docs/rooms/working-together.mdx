@@ -29,7 +29,7 @@ agent a task with its `teammate` tool.
 
 The room's agent can also ask that agent a question, which it answers by reading only.
 
-The room's agent asks the host before it hands work to a teammate's agent, unless the host allowed it in the **Crew** tab. A task fails when you leave, is cancelled with the run, and gives up after 30 minutes. You stop lending from the same menu.
+The room's agent asks the host before it hands work to a teammate's agent, unless the host allowed it under **Agent**, **Helpers** in the panel beside the chat. A task fails when you leave, is cancelled with the run, and gives up after 30 minutes. You stop lending from the same menu.
 
 ### Whose agent answers guests
 
@@ -44,7 +44,7 @@ For work that does not belong to one room, use the [inbox](/docs/workspaces/inbo
 
 ## Sessions asking sessions
 
-An agent whose room is shown in a channel can ask another room of the same organization with its `ask_session` tool: it lists the rooms its owner could open, joins one with a room pass from the hub, and asks. The other room's host lets the ask in with a card. The host sets whether their agent asks first, allows, or may not, in the **Crew** tab (*The team's other sessions*).
+An agent whose room is shown in a channel can ask another room of the same organization with its `ask_session` tool: it lists the rooms its owner could open, joins one with a room pass from the hub, and asks. The other room's host lets the ask in with a card. The host sets whether their agent asks first, allows, or may not, under **Agent**, **Helpers** (*The organization's other sessions*).
 
 ### Who may ask your session [#briefings]
 
@@ -61,6 +61,19 @@ An agent can also write to a **person**: the `ask_colleague` tool sends a card t
 ## The agent asks people
 
 Beyond approvals, the agent can stop and ask the person whose prompt it is up to four questions with options, like Claude Code's own question tool. The person asked, or the host, answers or skips. A question closes when its run ends or the host restarts.
+
+## Ask the agent to run Plural [#ask-the-agent-to-run-plural]
+
+You do not have to know where a thing is. In a session you host, write it to your agent in your own words, in any language:
+
+- "open the terminal", "show what changed", "open notes.txt";
+- "show me the tasks of #checkout", "close t12", "hand this task to Aliya";
+- "send the report to #checkout", "leave a note on plan.md that the price is missing";
+- "write to #checkout that the build is green", "what is in my inbox?", "answer Bob: 5173".
+
+What only opens on your screen opens at once. What others will see as yours asks you first, in every permission mode, and shows the whole text.
+
+Some things stay your own click: taking a task, sending work for review, letting people in, the permission mode and rules, handing over the host, merging and deleting. Your inbox is not read out when anybody else is or was in the session, and guests cannot use any of this through your agent.
 
 ## Handing over the whole room
 

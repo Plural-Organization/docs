@@ -24,7 +24,7 @@ From a terminal, `plural agent` is the command line over the same setup: `list`,
 | **Anthropic** | `ANTHROPIC_API_KEY` | The official SDK |
 | **OpenAI** | `OPENAI_API_KEY` | |
 | **Google Gemini, OpenRouter, Groq, DeepSeek, NVIDIA NIM and more** | Their own key variables | Through the OpenAI-compatible adapter. `plural agent list` shows them all |
-| **Ollama, LM Studio, any OpenAI-compatible server** | None, or a key | A local model, or a custom endpoint with `PLURAL_BASE_URL` |
+| **Ollama, LM Studio, any OpenAI-compatible server** | None, or a key | A local model, or a server of your own: **Settings → AI provider → API keys → Custom endpoint** takes its address, the model's name and, if it wants one, a key. In a script, `PLURAL_BASE_URL` |
 | **Demo agent** | None | A scripted agent so you can try a room: any text lists the workspace, and `$ cmd` asks to run `cmd` through `bash` |
 
 Plugins can add providers too, see [Plugins](/docs/agents/plugins). Plural does not read credentials that Claude Code or pi stored. Claude Code mode launches the installed CLI, which uses its own login.
@@ -61,13 +61,14 @@ Without any of these, and with no agent set up, the host runs the demo agent. Al
 
 ## The fast model
 
-Some work does not need the main model: today, the conversation summary and the work of a built-in sub-agent. The **fast model** does it. By default it is `claude-haiku-5-5` with Anthropic, `gpt-5.4-mini` with OpenAI, `gemini-3.8-flash` with Gemini, and with Claude Code or Codex whichever of `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set. Choose another with `PLURAL_FAST_MODEL` (`auto` takes a cheaper model you can already reach, `off` keeps everything on the main model) and `PLURAL_FAST_PROVIDER`. A summary the fast model fails at is retried on the main one.
+Some work does not need the main model: today, the conversation summary, the name of a session and the work of a built-in sub-agent. The **fast model** does it. By default it is `claude-haiku-5-5` with an Anthropic API key, `gpt-5.4-mini` with OpenAI, `gemini-3.8-flash` with Gemini, and with Claude Code or Codex whichever of `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set. Choose another with `PLURAL_FAST_MODEL` (`auto` takes a cheaper model you can already reach, `off` keeps everything on the main model) and `PLURAL_FAST_PROVIDER`. A summary the fast model fails at is retried on the main one.
 
 ## Tools the agent has
 
 - **File and shell tools:** `read`, `grep`, `glob`, `ls`, `edit`, `write`, `multi_edit` and `bash`, called through [code mode](/docs/agents/code-mode). A command can go on in the background.
-- **Web search:** `web_search` runs on the provider's own search engine (Anthropic or OpenAI API key). There is no search with Claude Code, Codex or a custom endpoint. Each search waits for approval like other tools. Turn it off with `PLURAL_WEB_SEARCH=false`.
-- **A browser:** the agent drives a Chrome window through Playwright MCP. Its profile lives in `~/.plural/browser`, so a login there is kept. `PLURAL_BROWSER` attaches to a running Chrome through CDP, or `off` turns it off.
+- **Web search:** `web_search` runs on the provider's own search engine (Anthropic or OpenAI API key). There is no search with Claude Code, Codex or a custom endpoint. Each search waits for approval, except in auto mode and the danger zone. Turn it off with `PLURAL_WEB_SEARCH=false`.
+- **The app's browser:** in the desktop app the agent opens the page it built in a [tab](/docs/apps/desktop#browser), clicks and types there, and you watch.
+- **A Chrome of its own:** the agent can also drive a Chrome window through Playwright MCP. Its profile lives in `~/.plural/browser`, so a login there is kept. `PLURAL_BROWSER` attaches to a running Chrome through CDP, or `off` turns it off.
 - **Skills, sub-agents, MCP servers and plugins:** see the pages in this section.
 - Tools beyond the core set are loaded on demand with `tool_search`. `PLURAL_PINNED_TOOLS` names groups the agent always sees.
 

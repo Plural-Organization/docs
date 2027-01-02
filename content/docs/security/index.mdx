@@ -18,7 +18,7 @@ answers each is in the [threat model](/docs/security/threat-model).
 | Guests | Their own computers | Their prompts reach the host's agent. They never touch the host's files directly |
 | A lent agent | The guest's computer, in the folder the guest picked | That folder only. Only the report goes back to the room |
 | The relay | Plural's server | Forwards room traffic. Decides nothing, stores nothing |
-| The hub | Plural's servers | Organizations, channels, chat, pages, inbox items, connector keys and the list of shared rooms |
+| The hub | Plural's servers | Organizations, channels, chat, tasks, files, pages, inbox items, connector keys and the list of shared rooms |
 
 A session someone else hosts runs on their computer. Joining one runs nothing on yours, except a task you take for an agent you lend.
 
@@ -32,7 +32,7 @@ The host decides what the agent may do.
 - **Rules** list what is allowed and refused without asking, and the host can remove them.
 - **Guests cannot answer approvals.** A guest's prompt can be held for the host's review, and a new guest can be made to knock before joining.
 - A run that contains a guest's prompt is **tainted**: allow rules and auto mode do not apply to it. The same holds for text that came from other people: a briefing, a colleague's inbox item, a pasted conversation or, after a handover, everything the first host wrote.
-- The danger zone lifts the guest taint for edits and commands only, and never the protections around the project.
+- The danger zone lifts the guest taint for edits, commands and reading the web only, and never the protections around the project.
 
 Read more in [Approvals and permissions](/docs/rooms/approvals).
 
@@ -43,7 +43,7 @@ Read more in [Approvals and permissions](/docs/rooms/approvals).
 | The conversation of a room | While people are in the room | Through the relay, to the people you let in. The relay forwards it and keeps none |
 | Prompts and tool context | When the agent calls its model | To the model provider you chose |
 | A room's card (title, status, branch, changed files, a summary) | When you share a room in a channel | To the hub. A private session and its prompts are not published |
-| Chat, pages, inbox items | When you use an organization | To the hub |
+| Chat, pages, tasks, files, inbox items | When you use an organization | To the hub |
 | Connector calls | When an agent uses a connector | Through the hub, which holds the key |
 | Usage counts | Only if you agree | To PostHog (EU), see below |
 
@@ -55,7 +55,7 @@ What people say to a room and what the room answers is sealed between each perso
 
 - The relay still sees who connects and when, the size of messages, and a [shared preview](#the-preview-frame).
 - While one person in the room uses a version or a link that cannot seal, the room is marked as not encrypted, because the host tells them everything in plain text.
-- The **hub** is not covered: it reads chat, pages, inbox items and connector calls. Trust it like any service you route a team's work through.
+- The **hub** is not covered: it reads chat, pages, tasks, files, inbox items and connector calls. Trust it like any service you route a team's work through.
 - A private chat message is private from guests, not from the host.
 
 ## Keys and secrets
@@ -83,6 +83,15 @@ The preview shows a page from the host's dev server, or a site the host (or the 
 - Guests load the address the host hands out on the relay. They never connect to the host's computer directly. A site on the internet loads from its own address in every viewer's frame, so it cannot be used to reach the relay's or the host's network.
 - The origin always shows in the address bar, with "Everyone sees this site". An address the agent opened says "Opened by the agent", and the host approves it.
 - The frame is sandboxed (scripts, forms and same origin only): no popups, no downloads, no dialogs, no navigation of the app. It gets no permissions.
+
+## The browser
+
+The tabs of the desktop app's [browser](/docs/apps/desktop#browser) are apart from the app and from each other's sign-ins:
+
+- Each page runs in a sandboxed process of its own, with no way to the app or to Node. Only `http` and `https` pages load, and every permission is refused except writing text to the clipboard after a click.
+- Sites **you** open keep your sign-ins in a store the agent has no access to. It does not see those tabs, read them or act in them.
+- Pages of this computer and the ones the agent opens use a second store, one in memory for each session. It starts with no sign-ins and is forgotten when the app closes.
+- The agent opens pages of this computer without asking. For a site it asks to read it, and again before it does something there, except in auto mode and the danger zone. A run a guest started also asks the host about pages of this computer, except in the danger zone. A page's words can still mislead the agent about a site you allowed.
 
 ## Microphone and permissions
 

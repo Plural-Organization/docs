@@ -20,7 +20,7 @@ The host can connect MCP servers, and the agent gets their tools, whatever model
 | `/mcp add <name> <url>` | Connects a remote server over HTTP |
 | `/mcp on\|off\|restart\|rm <name>` | Turns a server on or off, restarts or removes it |
 
-`--global` on `add` saves the server for every project. In the apps, the **MCP** tab in the details panel has a store of ready-made connectors and every server in the official MCP registry. Adding one gives this session's agent its tools.
+`--global` on `add` saves the server for every project. In the apps, **Agent**, **Connections** in the panel beside the chat has a store of ready-made connectors and every server in the official MCP registry. Adding one gives this session's agent its tools.
 
 The agent can connect a server too: asked to, it proposes one (a command to launch or an address, never a key), and the host answers each time, in every mode. A run a guest started cannot.
 
@@ -28,7 +28,7 @@ A server that a project's `.mcp.json` brings stays **off** until you turn it on,
 
 ## Secrets
 
-A server added in the MCP tab with a key is saved for every project, in `~/.plural/mcp.json`, so the key is not in files you commit. By hand, put environment variables and HTTP headers there too. They never reach the room and are scrubbed from tool output. Remote servers that sign in with OAuth are not supported yet.
+A server added under **Connections** with a key is saved for every project, in `~/.plural/mcp.json`, so the key is not in files you commit. By hand, put environment variables and HTTP headers there too. They never reach the room and are scrubbed from tool output. Plural itself does not sign in to a remote server with OAuth: the ones in the store that need it, such as Linear, Notion or Figma, run through `mcp-remote`, which opens your browser.
 
 ## Approvals
 
